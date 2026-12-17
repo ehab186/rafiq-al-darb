@@ -1,0 +1,33 @@
+name: rafiq_al_darb
+description: "رفيق الدرب — كل ما يحتاجه المسلم في تطبيق واحد."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # مكتبة Material الرسمية من Flutter (أصبحت حزمة مستقلة عن SDK منذ Flutter 3.47).
+  material_ui: ^1.14.0
+  # تخزين محلي بسيط للإعدادات وحالة الترحيب والملف الشخصي وآخر موضع قراءة.
+  shared_preferences: ^2.5.6
+  # تحديد الموقع الحالي (يتطلب إذن الموقع فقط عند الضغط على تحديث الموقع).
+  geolocator: ^14.2.0
+  # تحديد جغرافي عكسي لاسم المدينة والدولة.
+  geocoding: ^5.1.0
+  # اختيار صورة الملف الشخصي من معرض الهاتف.
+  image_picker: ^1.2.4
+  # تحويل التاريخ الميلادي إلى الهجري (أم القرى) دون إنترنت.
+  hijri: ^3.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/quran/quran_index.json
