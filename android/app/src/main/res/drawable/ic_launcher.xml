@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- الخلفية -->
+    <path
+        android:fillColor="#102D26"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- المعين الذهبي أعلى الكتاب -->
+    <path
+        android:fillColor="#D6AD65"
+        android:pathData="M54,17 L60,23 L54,29 L48,23 Z" />
+
+    <!-- صفحتا الكتاب -->
+    <path
+        android:fillColor="#FFFCF5"
+        android:strokeColor="#D6AD65"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M54,37 C46,31 36,30 26,34 L26,73 C36,69 46,70 54,76 Z" />
+    <path
+        android:fillColor="#F5F0E5"
+        android:strokeColor="#D6AD65"
+        android:strokeWidth="1.6"
+        android:strokeLineJoin="round"
+        android:pathData="M54,37 C62,31 72,30 82,34 L82,73 C72,69 62,70 54,76 Z" />
+
+    <!-- وسط الكتاب -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#D6AD65"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M54,38 L54,75" />
+
+    <!-- أسطر الصفحات -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A87932"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M33,43 C39,42 44,44 48,47" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A87932"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M33,52 C39,51 44,53 48,56" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A87932"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M33,61 C39,60 44,62 47,64" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A87932"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M75,43 C69,42 64,44 60,47" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A87932"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M75,52 C69,51 64,53 60,56" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#A87932"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M75,61 C69,60 64,62 61,64" />
+
+    <!-- نقاط ذهبية أسفل الكتاب -->
+    <path
+        android:fillColor="#D6AD65"
+        android:pathData="M48,89 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" />
+    <path
+        android:fillColor="#D6AD65"
+        android:pathData="M54,89 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" />
+    <path
+        android:fillColor="#D6AD65"
+        android:pathData="M60,89 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 Z" />
+</vector>
