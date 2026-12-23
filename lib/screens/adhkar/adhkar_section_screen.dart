@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../models/adhkar_content_models.dart';
 import '../../models/adhkar_models.dart';
+import '../../services/adhkar_content_repository.dart';
 import '../../services/adhkar_progress_service.dart';
 import '../../services/adhkar_share_service.dart';
 import '../../theme/app_colors.dart';
@@ -26,7 +28,14 @@ class AdhkarSectionScreen extends StatefulWidget {
 class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
   final ScrollController _scrollController = ScrollController();
   final AdhkarShareService _shareService = const AdhkarShareService();
+  final AdhkarContentRepository _contentRepository =
+      const AdhkarContentRepository();
   Timer? _savePositionTimer;
+  late final Future<AdhkarSectionContent> _contentFuture;
+  late final double _savedScrollOffset;
+  double _lastObservedScrollOffset = 0;
+  bool _scrollPositionRestoreScheduled = false;
+  bool _scrollPositionRestored = false;
 
   late AdhkarPrayerSession _selectedSession;
   bool _fullscreen = false;
@@ -39,6 +48,13 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
   @override
   void initState() {
     super.initState();
+    _contentFuture = _contentRepository.loadSection(widget.sectionId);
+    final bool hasSavedPosition =
+        widget.controller.lastSection == widget.sectionId;
+    _savedScrollOffset = hasSavedPosition
+        ? widget.controller.lastScrollOffset
+        : 0;
+    _lastObservedScrollOffset = _savedScrollOffset;
     _selectedSession = widget.controller.lastSection == widget.sectionId
         ? (widget.controller.lastSession ?? AdhkarPrayerSession.fajr)
         : AdhkarPrayerSession.fajr;
@@ -47,27 +63,15 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
     widget.controller.setLastPosition(
       section: widget.sectionId,
       item: 0,
-      scrollOffset: widget.controller.lastSection == widget.sectionId
-          ? widget.controller.lastScrollOffset
-          : 0,
+      scrollOffset: _savedScrollOffset,
       session: _hasSessions ? _selectedSession : null,
     );
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || widget.controller.lastSection != widget.sectionId) {
-        return;
-      }
-      final double offset = widget.controller.lastScrollOffset;
-      if (offset > 0 && _scrollController.hasClients) {
-        _scrollController.jumpTo(
-          offset.clamp(0, _scrollController.position.maxScrollExtent),
-        );
-      }
-    });
   }
 
   @override
   void dispose() {
     _savePositionTimer?.cancel();
+    _saveCurrentPosition();
     if (_fullscreen) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     }
@@ -76,15 +80,63 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
     super.dispose();
   }
 
+  void _recordCurrentScrollOffset() {
+    if (_scrollController.hasClients) {
+      _lastObservedScrollOffset = _scrollController.offset;
+    }
+  }
+
+  void _saveCurrentPosition() {
+    _recordCurrentScrollOffset();
+    widget.controller.setLastPosition(
+      section: widget.sectionId,
+      item: 0,
+      scrollOffset: _lastObservedScrollOffset,
+      session: _hasSessions ? _selectedSession : null,
+    );
+  }
+
   void _onScroll() {
+    _recordCurrentScrollOffset();
     _savePositionTimer?.cancel();
-    _savePositionTimer = Timer(const Duration(milliseconds: 250), () {
-      widget.controller.setLastPosition(
-        section: widget.sectionId,
-        item: 0,
-        scrollOffset: _scrollController.hasClients ? _scrollController.offset : 0,
-        session: _hasSessions ? _selectedSession : null,
-      );
+    _savePositionTimer = Timer(
+      const Duration(milliseconds: 250),
+      _saveCurrentPosition,
+    );
+  }
+
+  void _onBack() {
+    _savePositionTimer?.cancel();
+    _saveCurrentPosition();
+    Navigator.of(context).maybePop();
+  }
+
+  void _scheduleScrollPositionRestore() {
+    if (_scrollPositionRestoreScheduled || _scrollPositionRestored) {
+      return;
+    }
+    _scrollPositionRestoreScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollPositionRestoreScheduled = false;
+      if (!mounted || _scrollPositionRestored) {
+        return;
+      }
+      if (!_scrollController.hasClients ||
+          !_scrollController.position.hasContentDimensions) {
+        _scheduleScrollPositionRestore();
+        return;
+      }
+      _scrollPositionRestored = true;
+      if (_savedScrollOffset > 0) {
+        final double target = _savedScrollOffset.clamp(
+          0.0,
+          _scrollController.position.maxScrollExtent,
+        );
+        if (_scrollController.position.pixels != target) {
+          _scrollController.jumpTo(target);
+        }
+        _lastObservedScrollOffset = target;
+      }
     });
   }
 
@@ -126,20 +178,21 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
       return;
     }
     setState(() => _selectedSession = session);
+    _recordCurrentScrollOffset();
     widget.controller.setLastPosition(
       section: widget.sectionId,
       item: 0,
-      scrollOffset: _scrollController.hasClients ? _scrollController.offset : 0,
+      scrollOffset: _lastObservedScrollOffset,
       session: session,
     );
   }
 
-  Future<void> _copyPreview(
+  Future<void> _copyItem(
     BuildContext context,
     AppStrings strings,
-    _PreviewAdhkarItem item,
+    AdhkarContentItem item,
   ) async {
-    await Clipboard.setData(ClipboardData(text: item.textAr));
+    await Clipboard.setData(ClipboardData(text: _itemText(item)));
     if (!context.mounted) {
       return;
     }
@@ -148,12 +201,12 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
     );
   }
 
-  Future<void> _sharePreview(
+  Future<void> _shareItem(
     BuildContext context,
     AppStrings strings,
-    _PreviewAdhkarItem item,
+    AdhkarContentItem item,
   ) async {
-    final bool shared = await _shareService.shareText(item.textAr);
+    final bool shared = await _shareService.shareText(_itemText(item));
     if (!context.mounted || shared) {
       return;
     }
@@ -162,7 +215,10 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
     );
   }
 
-  String _previewText(String value, bool showDiacritics) {
+  /// نص الذكر المحدد فقط، بعنوانه ومتنه الأصلي.
+  String _itemText(AdhkarContentItem item) => '${item.title}\n${item.text}';
+
+  String _displayText(String value, bool showDiacritics) {
     if (showDiacritics) {
       return value;
     }
@@ -172,7 +228,7 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
     );
   }
 
-  String _progressKey(_PreviewAdhkarItem item) {
+  String _progressKey(AdhkarContentItem item) {
     return AdhkarProgressController.progressKey(
       section: widget.sectionId,
       itemId: item.id,
@@ -180,29 +236,29 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
     );
   }
 
-  String _favoriteKey(_PreviewAdhkarItem item) {
+  String _favoriteKey(AdhkarContentItem item) {
     return AdhkarProgressController.progressKey(
       section: widget.sectionId,
       itemId: item.id,
     );
   }
 
-  bool _sectionPreviewComplete() {
-    final _PreviewAdhkarItem item = _PreviewAdhkarItem.demo;
-    if (_hasSessions) {
-      return AdhkarPrayerSession.values.every(
-        (AdhkarPrayerSession session) =>
-            widget.controller.progressFor(
-              AdhkarProgressController.progressKey(
-                section: widget.sectionId,
-                itemId: item.id,
-                session: session,
-              ),
-            ) >=
-            item.requiredCount,
-      );
+  bool _sectionComplete(List<AdhkarContentItem> items) {
+    bool completeForSession(AdhkarPrayerSession? session) {
+      return items.every((AdhkarContentItem item) {
+        final String key = AdhkarProgressController.progressKey(
+          section: widget.sectionId,
+          itemId: item.id,
+          session: session,
+        );
+        return widget.controller.progressFor(key) >= item.repeatCount;
+      });
     }
-    return widget.controller.progressFor(_progressKey(item)) >= item.requiredCount;
+
+    if (_hasSessions) {
+      return AdhkarPrayerSession.values.every(completeForSession);
+    }
+    return completeForSession(null);
   }
 
   @override
@@ -230,7 +286,7 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
                     strings: strings,
                     fullscreen: _fullscreen,
                     showDiacritics: widget.controller.showDiacritics,
-                    onBack: () => Navigator.of(context).maybePop(),
+                    onBack: _onBack,
                     onFullscreen: _toggleFullscreen,
                     onDiacritics: () => widget.controller.setShowDiacritics(
                       !widget.controller.showDiacritics,
@@ -244,48 +300,100 @@ class _AdhkarSectionScreenState extends State<AdhkarSectionScreen> {
                     onReset: () => _confirmReset(strings),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: _SectionIntro(
-                    title: strings.adhkarPreviewItemTitle,
-                    body: strings.adhkarPreviewItemBody,
-                    complete: _sectionPreviewComplete(),
-                  ),
-                ),
-                if (_hasSessions)
-                  SliverToBoxAdapter(
-                    child: _PrayerSessionPicker(
-                      selected: _selectedSession,
-                      strings: strings,
-                      onSelected: _selectSession,
-                    ),
-                  ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
-                  sliver: SliverList(
-                    delegate: SliverChildListDelegate(<Widget>[
-                      _PreviewDhikrCard(
-                        item: _PreviewAdhkarItem.demo,
-                        controller: widget.controller,
-                        progressKey: _progressKey(_PreviewAdhkarItem.demo),
-                        favoriteKey: _favoriteKey(_PreviewAdhkarItem.demo),
-                        strings: strings,
-                        previewText: _previewText(
-                          _PreviewAdhkarItem.demo.textAr,
-                          widget.controller.showDiacritics,
+                FutureBuilder<AdhkarSectionContent>(
+                  future: _contentFuture,
+                  builder: (
+                    BuildContext context,
+                    AsyncSnapshot<AdhkarSectionContent> snapshot,
+                  ) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const CircularProgressIndicator(),
+                              const SizedBox(height: 12),
+                              Text(strings.adhkarLoadingContent),
+                            ],
+                          ),
                         ),
-                        onCopy: () => _copyPreview(
-                          context,
-                          strings,
-                          _PreviewAdhkarItem.demo,
+                      );
+                    }
+                    if (snapshot.hasError || !snapshot.hasData) {
+                      return SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              strings.adhkarContentLoadError(
+                                snapshot.error?.toString() ?? '',
+                              ),
+                              textAlign: TextAlign.center,
+                              textDirection: strings.isArabic
+                                  ? TextDirection.rtl
+                                  : TextDirection.ltr,
+                            ),
+                          ),
                         ),
-                        onShare: () => _sharePreview(
-                          context,
-                          strings,
-                          _PreviewAdhkarItem.demo,
-                        ),
+                      );
+                    }
+
+                    final AdhkarSectionContent content = snapshot.data!;
+                    _scheduleScrollPositionRestore();
+                    final List<AdhkarContentItem> items = content.items;
+                    return SliverToBoxAdapter(
+                      child: Column(
+                        children: <Widget>[
+                          _SectionIntro(
+                            title: content.sectionTitle,
+                            body: strings.adhkarItemsCount(items.length),
+                            complete: _sectionComplete(items),
+                          ),
+                          if (_hasSessions)
+                            _PrayerSessionPicker(
+                              selected: _selectedSession,
+                              strings: strings,
+                              onSelected: _selectSession,
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 10, 16, 30),
+                            child: Column(
+                              children: <Widget>[
+                                for (final AdhkarContentItem item in items)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: _ContentDhikrCard(
+                                      item: item,
+                                      displayText: _displayText(
+                                        item.text,
+                                        widget.controller.showDiacritics,
+                                      ),
+                                      controller: widget.controller,
+                                      progressKey: _progressKey(item),
+                                      favoriteKey: _favoriteKey(item),
+                                      strings: strings,
+                                      onCopy: () => _copyItem(
+                                        context,
+                                        strings,
+                                        item,
+                                      ),
+                                      onShare: () => _shareItem(
+                                        context,
+                                        strings,
+                                        item,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ]),
-                  ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -445,7 +553,7 @@ class _SectionIntro extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
         decoration: BoxDecoration(
           color: colors.surfaceContainer,
           borderRadius: BorderRadius.circular(16),
@@ -454,7 +562,7 @@ class _SectionIntro extends StatelessWidget {
           ),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Icon(
               complete
@@ -462,13 +570,14 @@ class _SectionIntro extends StatelessWidget {
                   : Icons.menu_book_rounded,
               color: complete ? Colors.green : colors.primary,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(
                     title,
+                    textDirection: TextDirection.rtl,
                     style: TextStyle(
                       color: colors.onSurface,
                       fontSize: 15,
@@ -490,6 +599,33 @@ class _SectionIntro extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DhikrToolButton extends StatelessWidget {
+  const _DhikrToolButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.color,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+      padding: const EdgeInsets.all(6),
+      icon: Icon(icon, size: 21, color: color ?? colors.onSurfaceVariant),
     );
   }
 }
@@ -528,42 +664,24 @@ class _PrayerSessionPicker extends StatelessWidget {
   }
 }
 
-class _PreviewAdhkarItem {
-  const _PreviewAdhkarItem({
-    required this.id,
-    required this.textAr,
-    required this.requiredCount,
-  });
-
-  static const _PreviewAdhkarItem demo = _PreviewAdhkarItem(
-    id: 'preview_item_1',
-    textAr: 'نَصٌّ تَجْرِيبِيٌّ لِلْوَاجِهَةِ — بَانْتِظَارِ اعْتِمَادِ الْمُحْتَوَى.',
-    requiredCount: 3,
-  );
-
-  final String id;
-  final String textAr;
-  final int requiredCount;
-}
-
-class _PreviewDhikrCard extends StatelessWidget {
-  const _PreviewDhikrCard({
+class _ContentDhikrCard extends StatelessWidget {
+  const _ContentDhikrCard({
     required this.item,
     required this.controller,
     required this.progressKey,
     required this.favoriteKey,
     required this.strings,
-    required this.previewText,
+    required this.displayText,
     required this.onCopy,
     required this.onShare,
   });
 
-  final _PreviewAdhkarItem item;
+  final AdhkarContentItem item;
   final AdhkarProgressController controller;
   final String progressKey;
   final String favoriteKey;
   final AppStrings strings;
-  final String previewText;
+  final String displayText;
   final VoidCallback onCopy;
   final VoidCallback onShare;
 
@@ -571,9 +689,10 @@ class _PreviewDhikrCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
     final int progress = controller.progressFor(progressKey);
-    final int remaining = (item.requiredCount - progress).clamp(0, item.requiredCount);
-    final bool complete = progress >= item.requiredCount;
-    final Color stateColor = complete ? Colors.green : colors.primary;
+    final int remaining =
+        (item.repeatCount - progress).clamp(0, item.repeatCount).toInt();
+    final bool complete = progress >= item.repeatCount;
+    final bool isFavorite = controller.isFavorite(favoriteKey);
 
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 16),
@@ -597,7 +716,7 @@ class _PreviewDhikrCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  '1',
+                  '${item.order}',
                   style: TextStyle(
                     color: colors.primary,
                     fontWeight: FontWeight.w800,
@@ -607,30 +726,46 @@ class _PreviewDhikrCard extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  strings.adhkarPreviewItemTitle,
+                  item.title,
+                  textDirection: TextDirection.rtl,
                   style: TextStyle(
                     color: colors.onSurface,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
-              IconButton(
-                onPressed: () => controller.toggleFavorite(favoriteKey),
-                tooltip: strings.adhkarFavorite,
-                icon: Icon(
-                  controller.isFavorite(favoriteKey)
-                      ? Icons.favorite_rounded
-                      : Icons.favorite_border_rounded,
-                  color: controller.isFavorite(favoriteKey)
-                      ? Colors.redAccent
-                      : colors.primary,
-                ),
+              const SizedBox(width: 4),
+              // أدوات هذا الذكر تحديدًا، وترتيبها من اليسار إلى اليمين:
+              // النجمة ثم النسخ ثم المشاركة.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                textDirection: TextDirection.ltr,
+                children: <Widget>[
+                  _DhikrToolButton(
+                    icon: isFavorite
+                        ? Icons.star_rounded
+                        : Icons.star_border_rounded,
+                    color: isFavorite ? AppColors.gold : colors.primary,
+                    tooltip: strings.adhkarFavorite,
+                    onPressed: () => controller.toggleFavorite(favoriteKey),
+                  ),
+                  _DhikrToolButton(
+                    icon: Icons.copy_rounded,
+                    tooltip: strings.adhkarCopy,
+                    onPressed: onCopy,
+                  ),
+                  _DhikrToolButton(
+                    icon: Icons.share_rounded,
+                    tooltip: strings.adhkarShare,
+                    onPressed: onShare,
+                  ),
+                ],
               ),
             ],
           ),
           const Divider(height: 18),
           Text(
-            previewText,
+            displayText,
             textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
             style: TextStyle(
@@ -640,81 +775,59 @@ class _PreviewDhikrCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
+          if (item.steps.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 10),
+            for (int index = 0; index < item.steps.length; index++)
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Text(
+                  '${index + 1}. ${item.steps[index]}',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
+                    fontSize: 13,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+          ],
+          if (_referenceText(item).isNotEmpty) ...<Widget>[
+            const SizedBox(height: 10),
+            Text(
+              _referenceText(item),
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ],
+          if (item.notes?.trim().isNotEmpty ?? false) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              item.notes!,
+              textDirection: TextDirection.rtl,
+              style: TextStyle(
+                color: colors.onSurfaceVariant,
+                fontSize: 12,
+                height: 1.5,
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
-          Text(
-            strings.adhkarNoVirtuePreview,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 12,
-              height: 1.5,
+          _TasbihButton(
+            complete: complete,
+            remaining: remaining,
+            strings: strings,
+            onPressed: () => controller.increment(
+              key: progressKey,
+              target: item.repeatCount,
             ),
           ),
           const SizedBox(height: 8),
           Text(
-            strings.adhkarSourcePending,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: colors.onSurfaceVariant,
-              fontSize: 11.5,
-              height: 1.5,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              IconButton(
-                onPressed: onCopy,
-                tooltip: strings.adhkarCopy,
-                icon: const Icon(Icons.copy_rounded),
-              ),
-              IconButton(
-                onPressed: onShare,
-                tooltip: strings.adhkarShare,
-                icon: const Icon(Icons.share_rounded),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          FilledButton.icon(
-            onPressed: complete
-                ? null
-                : () => controller.increment(
-                      key: progressKey,
-                      target: item.requiredCount,
-                    ),
-            icon: Icon(
-              complete
-                  ? Icons.check_circle_rounded
-                  : Icons.touch_app_rounded,
-            ),
-            label: Text(
-              complete
-                  ? strings.adhkarPreviewComplete
-                  : strings.adhkarTapToCount,
-            ),
-            style: complete
-                ? FilledButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    foregroundColor: Colors.white,
-                  )
-                : null,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            complete
-                ? strings.adhkarPreviewComplete
-                : strings.adhkarRemaining(remaining),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: stateColor,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            strings.adhkarCounter(progress, item.requiredCount),
+            strings.adhkarCounter(progress, item.repeatCount),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: colors.onSurfaceVariant,
@@ -725,4 +838,189 @@ class _PreviewDhikrCard extends StatelessWidget {
       ),
     );
   }
+
+  String _referenceText(AdhkarContentItem item) {
+    final AdhkarContentReference reference = item.reference;
+    final List<String> parts = <String>[];
+    final String? collection = reference.stringValue('collection');
+    final String? hadithNumber = reference.stringValue('hadith_number');
+    final String? narrator = reference.stringValue('narrator');
+    final String? surah = reference.stringValue('surah');
+    final int? ayahStart = reference.intValue('ayah_start');
+    final int? ayahEnd = reference.intValue('ayah_end');
+    if (collection != null) {
+      parts.add(collection);
+    }
+    if (hadithNumber != null) {
+      parts.add('رقم $hadithNumber');
+    }
+    if (narrator != null) {
+      parts.add('عن $narrator');
+    }
+    if (surah != null) {
+      parts.add(
+        ayahStart == null
+            ? surah
+            : ayahEnd == null || ayahEnd == ayahStart
+                ? '$surah، الآية $ayahStart'
+                : '$surah، الآيات $ayahStart–$ayahEnd',
+      );
+    }
+    if (item.grading != null && item.grading!.trim().isNotEmpty) {
+      final String authority = item.gradingAuthority?.trim() ?? '';
+      parts.add(
+        authority.isEmpty
+            ? item.grading!.trim()
+            : '${item.grading!.trim()} ($authority)',
+      );
+    }
+    if (item.sourceUrl?.trim().isNotEmpty ?? false) {
+      parts.add(item.sourceUrl!.trim());
+    }
+    return parts.join(' • ');
+  }
+}
+
+/// زر التسبيح المجسّم بحالتي العد والاكتمال.
+class _TasbihButton extends StatelessWidget {
+  const _TasbihButton({
+    required this.complete,
+    required this.remaining,
+    required this.strings,
+    required this.onPressed,
+  });
+
+  static const Color _successGreen = Colors.green;
+
+  final bool complete;
+  final int remaining;
+  final AppStrings strings;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final bool dark = theme.brightness == Brightness.dark;
+    final Color pageColor = theme.scaffoldBackgroundColor;
+    final Color labelColor = dark ? Colors.white : colors.onSurface;
+    final String count =
+        strings.isArabic ? _arabicDigits(remaining) : '$remaining';
+    final String label = complete
+        ? strings.adhkarDhikrCompletedBlessed
+        : strings.adhkarTapToCountWithRemaining(count);
+
+    return Semantics(
+      button: true,
+      enabled: !complete,
+      label: label,
+      child: Container(
+        decoration: BoxDecoration(
+          color: pageColor,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _successGreen, width: 2),
+          boxShadow: <BoxShadow>[
+            BoxShadow(
+              color: _successGreen.withAlpha(dark ? 70 : 45),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+            BoxShadow(
+              color: Colors.black.withAlpha(dark ? 80 : 25),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: complete ? null : onPressed,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 14,
+              ),
+              child: Row(
+                children: <Widget>[
+                  _leadingIcon(pageColor),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      textDirection: Directionality.of(context),
+                      style: TextStyle(
+                        color: complete ? _successGreen : labelColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                  if (complete) ...<Widget>[
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: _successGreen,
+                      size: 22,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _leadingIcon(Color pageColor) {
+    if (complete) {
+      return Container(
+        width: 28,
+        height: 28,
+        decoration: const BoxDecoration(
+          color: _successGreen,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(
+          Icons.check_rounded,
+          color: pageColor,
+          size: 20,
+        ),
+      );
+    }
+    return const Icon(
+      Icons.touch_app_rounded,
+      color: AppColors.gold,
+      size: 30,
+    );
+  }
+}
+
+/// تحويل الأرقام إلى الأرقام العربية الهندية (٠١٢٣٤٥٦٧٨٩).
+String _arabicDigits(int value) {
+  const List<String> digits = <String>[
+    '٠',
+    '١',
+    '٢',
+    '٣',
+    '٤',
+    '٥',
+    '٦',
+    '٧',
+    '٨',
+    '٩',
+  ];
+  final String text = value.abs().toString();
+  final StringBuffer buffer = StringBuffer();
+  if (value < 0) {
+    buffer.write('-');
+  }
+  for (final String char in text.split('')) {
+    buffer.write(digits[int.parse(char)]);
+  }
+  return buffer.toString();
 }

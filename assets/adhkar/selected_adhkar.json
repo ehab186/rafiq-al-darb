@@ -1,0 +1,399 @@
+{
+    "schema_version":  2,
+    "section_id":  "selected",
+    "section_title":  "أذكار مختارة",
+    "content_status":  "draft_research_compilation_not_yet_finally_approved",
+    "items":  [
+                  {
+                      "id":  "selected_001",
+                      "title":  "دعاء لبس الثوب",
+                      "text":  "الْحَمْدُ لِلَّهِ الَّذِي كَسَانِي هَذَا الثَّوْبَ وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "4023",
+                                        "narrator":  "معاذ بن أنس"
+                                    },
+                      "grading":  "حسن",
+                      "grading_authority":  "الألباني؛ حسن دون زيادة «وما تأخر»",
+                      "source_url":  "https://sunnah.com/abudawud:4023",
+                      "notes":  "اللفظ عند لبس الثوب مطلقًا. دعاء الثوب الجديد رواية مستقلة في أبي داود 4020.",
+                      "steps":  [
+
+                                ],
+                      "order":  1
+                  },
+                  {
+                      "id":  "selected_002",
+                      "title":  "دعاء لبس الثوب الجديد",
+                      "text":  "اللَّهُمَّ لَكَ الْحَمْدُ، أَنْتَ كَسَوْتَنِيهِ، أَسْأَلُكَ مِنْ خَيْرِهِ وَخَيْرِ مَا صُنِعَ لَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّهِ وَشَرِّ مَا صُنِعَ لَهُ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "4020",
+                                        "narrator":  "أبو سعيد الخدري"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/abudawud:4020",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  2
+                  },
+                  {
+                      "id":  "selected_003",
+                      "title":  "دعاء الكرب: لا إله إلا الله العظيم الحليم",
+                      "text":  "لَا إِلَهَ إِلَّا اللَّهُ الْعَظِيمُ الْحَلِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ وَالْأَرْضِ، وَرَبُّ الْعَرْشِ الْعَظِيمِ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح البخاري",
+                                        "hadith_number":  "6345",
+                                        "narrator":  "ابن عباس"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/bukhari:6345",
+                      "notes":  "ضُبط على لفظ البخاري 6345 عن ابن عباس، وحذفت صيغة مركبة من اختلافات المتن.",
+                      "steps":  [
+
+                                ],
+                      "order":  3
+                  },
+                  {
+                      "id":  "selected_004",
+                      "title":  "دعاء الكرب: اللهم رحمتك أرجو",
+                      "text":  "اللَّهُمَّ رَحْمَتَكَ أَرْجُو، فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَهَ إِلَّا أَنْتَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5090",
+                                        "narrator":  "أبو بكرة"
+                                    },
+                      "grading":  "حسن",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/abudawud:5090",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  4
+                  },
+                  {
+                      "id":  "selected_005",
+                      "title":  "دعاء الكرب: لا إله إلا أنت سبحانك إني كنت من الظالمين",
+                      "text":  "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "جامع الترمذي",
+                                        "hadith_number":  "3505",
+                                        "narrator":  "سعد بن أبي وقاص"
+                                    },
+                      "grading":  "حسن غريب",
+                      "grading_authority":  "الترمذي",
+                      "source_url":  "https://sunnah.com/tirmidhi:3505",
+                      "notes":  "أصل الدعاء في سورة الأنبياء، الآية 87.",
+                      "steps":  [
+
+                                ],
+                      "order":  5
+                  },
+                  {
+                      "id":  "selected_006",
+                      "title":  "دعاء الكرب: الله الله ربي لا أشرك به شيئًا",
+                      "text":  "اللَّهُ اللَّهُ رَبِّي، لَا أُشْرِكُ بِهِ شَيْئًا.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "1525",
+                                        "narrator":  "أسماء بنت عميس"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/abudawud:1525",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  6
+                  },
+                  {
+                      "id":  "selected_008",
+                      "title":  "دعاء قضاء الدين",
+                      "text":  "اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "جامع الترمذي",
+                                        "hadith_number":  "3563",
+                                        "narrator":  "علي بن أبي طالب"
+                                    },
+                      "grading":  "حسن غريب",
+                      "grading_authority":  "الترمذي",
+                      "source_url":  "https://sunnah.com/tirmidhi:3563",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  7
+                  },
+                  {
+                      "id":  "selected_009",
+                      "title":  "دعاء الريح",
+                      "text":  "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا فِيهَا، وَخَيْرَ مَا أُرْسِلَتْ بِهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا فِيهَا، وَشَرِّ مَا أُرْسِلَتْ بِهِ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح مسلم",
+                                        "hadith_number":  "899",
+                                        "narrator":  "عائشة"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/muslim:899",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  8
+                  },
+                  {
+                      "id":  "selected_010",
+                      "title":  "دعاء زيارة القبور",
+                      "text":  "السَّلَامُ عَلَيْكُمْ أَهْلَ الدِّيَارِ مِنَ الْمُؤْمِنِينَ وَالْمُسْلِمِينَ، وَإِنَّا إِنْ شَاءَ اللَّهُ بِكُمْ لَاحِقُونَ، نَسْأَلُ اللَّهَ لَنَا وَلَكُمُ الْعَافِيَةَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح مسلم",
+                                        "hadith_number":  "975",
+                                        "narrator":  "بريدة بن الحصيب"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/muslim:975",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  9
+                  },
+                  {
+                      "id":  "selected_011",
+                      "title":  "دعاء نزول المطر",
+                      "text":  "اللَّهُمَّ صَيِّبًا نَافِعًا.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح البخاري",
+                                        "hadith_number":  "1032",
+                                        "narrator":  "عائشة"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/bukhari:1032",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  10
+                  },
+                  {
+                      "id":  "selected_012",
+                      "title":  "دعاء ركوب الدابة وما يقوم مقامها",
+                      "text":  "بِسْمِ اللَّهِ. الْحَمْدُ لِلَّهِ. سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ. الْحَمْدُ لِلَّهِ (ثَلَاثًا)، اللَّهُ أَكْبَرُ (ثَلَاثًا). سُبْحَانَكَ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "quran",
+                                        "surah":  "الزخرف",
+                                        "ayah_start":  13,
+                                        "ayah_end":  14,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "2602",
+                                        "narrator":  "علي بن أبي طالب"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/abudawud:2602",
+                      "notes":  "المتن يثبت التكبير بعد الحمد، ثم دعاء الاستغفار؛ العدد الداخلي: الحمد لله ثلاثًا، الله أكبر ثلاثًا. الرواية عن فعل النبي ﷺ من طريق علي بن أبي طالب.",
+                      "steps":  [
+
+                                ],
+                      "order":  11
+                  },
+                  {
+                      "id":  "selected_013",
+                      "title":  "دعاء السفر والرجوع",
+                      "text":  "يُكَبِّرُ ثَلَاثًا، ثُمَّ يَقُولُ: سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ. اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى. اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا، وَاطْوِ عَنَّا بُعْدَهُ. اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ. وَإِذَا رَجَعَ قَالَهُنَّ، وَزَادَ: آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح مسلم",
+                                        "hadith_number":  "1342",
+                                        "narrator":  "عبد الله بن عمر"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/muslim:1342",
+                      "notes":  "ضُبط على مسلم 1342 عن ابن عمر: التكبير ثلاثًا عند الركوب، ثم ذكر الركوب والسفر؛ عند الرجوع يقال الدعاء وتزاد «آيبون...».",
+                      "steps":  [
+
+                                ],
+                      "order":  12
+                  },
+                  {
+                      "id":  "selected_014",
+                      "title":  "دعاء المسافر للمقيم",
+                      "text":  "أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لَا تَضِيعُ وَدَائِعُهُ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن ابن ماجه",
+                                        "hadith_number":  "2825",
+                                        "narrator":  "أبو هريرة"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/ibnmajah:2825",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  13
+                  },
+                  {
+                      "id":  "selected_015",
+                      "title":  "دعاء المقيم للمسافر",
+                      "text":  "أَسْتَوْدِعُ اللَّهَ دِينَكَ، وَأَمَانَتَكَ، وَخَوَاتِيمَ عَمَلِكَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "جامع الترمذي",
+                                        "hadith_number":  "3443",
+                                        "narrator":  "عبد الله بن عمر"
+                                    },
+                      "grading":  "حسن صحيح غريب",
+                      "grading_authority":  "الترمذي",
+                      "source_url":  "https://sunnah.com/tirmidhi:3443",
+                      "notes":  "صيغة «أستودع الله دينك وأمانتك وخواتيم عملك» رواها ابن عمر في توديع المسافر. تذكر المراجع صيغة أخرى عن عبد الله بن يزيد الخطمي في توديع الجيش؛ تخريجها ومتنها الكامل لم يطابقا بعد، ولم تُدمج هنا.",
+                      "steps":  [
+
+                                ],
+                      "order":  14
+                  },
+                  {
+                      "id":  "selected_016",
+                      "title":  "دعاء النزول بمكان",
+                      "text":  "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح مسلم",
+                                        "hadith_number":  "2708",
+                                        "narrator":  "خولة بنت حكيم"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/muslim:2708",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  15
+                  },
+                  {
+                      "id":  "selected_018",
+                      "title":  "دعاء من استصعب عليه أمر",
+                      "text":  "اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح ابن حبان",
+                                        "hadith_number":  "974",
+                                        "narrator":  "أنس بن مالك"
+                                    },
+                      "grading":  "صححه ابن حبان وابن حجر",
+                      "grading_authority":  "ابن حبان وابن حجر",
+                      "source_url":  "https://dorar.net/hadith/search?q=اللهم%20لا%20سهل%20إلا%20ما%20جعلته%20سهلا",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  16
+                  },
+                  {
+                      "id":  "selected_019",
+                      "title":  "دعاء الخوف من الشرك",
+                      "text":  "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أُشْرِكَ بِكَ وَأَنَا أَعْلَمُ، وَأَسْتَغْفِرُكَ لِمَا لَا أَعْلَمُ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح الأدب المفرد",
+                                        "hadith_number":  "551",
+                                        "narrator":  "معقل بن يسار"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://dorar.net/hadith/search?q=اللهم%20إني%20أعوذ%20بك%20أن%20أشرك%20بك%20وأنا%20أعلم",
+                      "notes":  "الرواية يحكيها معقل بن يسار، وكان أبو بكر حاضرًا ومخاطبًا في القصة؛ يبقى حكم الإسناد غير محسوم في هذه النسخة.",
+                      "steps":  [
+
+                                ],
+                      "order":  17
+                  }
+              ]
+}

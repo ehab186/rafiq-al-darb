@@ -56,4 +56,17 @@ abstract final class AppColors {
     Color(0xFF223A31),
     Color(0xFF193639),
   ];
+
+  // ===== ألوان عداد الصلاة القادمة في الوضع الفاتح =====
+
+  /// خلفية مستطيل العد التنازلي في الوضع الفاتح (بداية تدرّجه في الرئيسية).
+  static const Color lightCountdownSurface = Color(0xFF235278);
+
+  /// خانات الساعات والدقائق والثواني داخل مستطيل العد في الوضع الفاتح.
+  static const Color lightCountdownUnit = Color(0xFF2E6C9E);
+
+  // ===== شاشة القبلة =====
+
+  /// خلفية شاشة القبلة في الوضع الفاتح وفق المرجع البصري المعتمد.
+  static const Color qiblaLightBackground = Color(0xFFE6DBC7);
 }

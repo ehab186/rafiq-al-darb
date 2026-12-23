@@ -239,7 +239,17 @@ class AppStrings {
 
   String get adhkarTitle => _t('أذكار المسلم', 'Muslim Adhkar');
 
-  String get adhkarDoorsTitle => _t('أبواب الأذكار', 'Adhkar sections');
+  String get adhkarDoorsTitle => _t('رواتب الذكر اليومي', 'Daily dhikr routines');
+
+  String get adhkarBannerTitle => _t(
+    'ألا بذكر الله تطمئن القلوب',
+    'Verily, in the remembrance of Allah do hearts find rest',
+  );
+
+  String get adhkarBannerBody => _t(
+    'حصنك الحصين ووردك اليومي من هدى خير المرسلين ﷺ',
+    'Your fortified fortress and daily portion from the guidance of the best of messengers ﷺ',
+  );
 
   String get adhkarContinueTitle =>
       _t('متابعة قراءة الأذكار', 'Continue reading Adhkar');
@@ -302,8 +312,8 @@ class AppStrings {
   String get adhkarResetTitle => _t('إعادة ضبط العدادات', 'Reset counters');
 
   String get adhkarResetBody => _t(
-    'سيتم تصفير عدادات هذا الباب في المعاينة الحالية فقط. هل تريد المتابعة؟',
-    'The counters for this preview section will be reset. Do you want to continue?',
+    'سيتم تصفير عدادات هذا الباب لهذا اليوم. هل تريد المتابعة؟',
+    'The counters for this section will be reset for today. Do you want to continue?',
   );
 
   String get adhkarResetConfirm => _t('نعم، إعادة ضبط', 'Yes, reset');
@@ -333,8 +343,27 @@ class AppStrings {
 
   String get adhkarTapToCount => _t('اضغط للتسبيح', 'Tap to count');
 
+  String adhkarTapToCountWithRemaining(String count) => _t(
+    'اضغط للتسبيح (متبقي $count)',
+    'Tap to count ($count remaining)',
+  );
+
+  String get adhkarDhikrCompletedBlessed =>
+      _t('اكتمل الذكر المبارك', 'Dhikr completed');
+
   String get adhkarPreviewComplete =>
-      _t('اكتملت المعاينة التجريبية', 'Preview completed');
+      _t('اكتمل الذكر', 'Dhikr completed');
+
+  String adhkarItemsCount(int count) =>
+      _t('$count ذكرًا', '$count adhkar');
+
+  String get adhkarLoadingContent =>
+      _t('جارٍ تحميل الأذكار…', 'Loading adhkar…');
+
+  String adhkarContentLoadError(String details) => _t(
+    'تعذر تحميل محتوى هذا الباب. $details',
+    'Could not load this section. $details',
+  );
 
   String adhkarRemaining(int count) => _t('متبقي $count', '$count remaining');
 
@@ -613,6 +642,25 @@ class AppStrings {
   String qiblaBearing(int degrees) => _t(
     'اتجاه القبلة: $degrees° من الشمال',
     'Qibla direction: $degrees° from north',
+  );
+
+  String get qiblaAlignInstruction => _t(
+    'حرّك الهاتف حتى تصل علامة الكعبة إلى النقطة.',
+    'Move the phone until the Kaaba mark reaches the dot.',
+  );
+
+  String get qiblaAligned => _t(
+    'الهاتف مقابل الكعبة الآن',
+    'The phone is facing the Kaaba now',
+  );
+
+  String get qiblaFromNorth => _t('من الشمال', 'from north');
+
+  String get qiblaCalibrate => _t('معايرة البوصلة', 'Calibrate compass');
+
+  String get qiblaTiltWarning => _t(
+    'ابق الهاتف في وضع أفقي لتحصل على قراءة أدق.',
+    'Keep your phone level for a more accurate reading.',
   );
 
   // ===== مواقيت الصلاة =====

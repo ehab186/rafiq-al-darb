@@ -16,6 +16,13 @@ Future<void> _disposeTree(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// يضغط زر الرجوع في شريط التطبيق بغض النظر عن لغة الواجهة الحالية.
+Future<void> _tapBack(WidgetTester tester) async {
+  final Finder backButton = find.byType(BackButton);
+  expect(backButton, findsOneWidget);
+  await tester.tap(backButton);
+}
+
 /// يمرّر الحاوية الرئيسية حتى يظهر العنصر المطلوب ويصبح قابلًا للنقر.
 Future<void> _scrollTo(WidgetTester tester, Finder target) async {
   await tester.scrollUntilVisible(
@@ -52,6 +59,9 @@ Future<void> _openHome(WidgetTester tester) async {
 
 void main() {
   setUp(() {
+    // لا تُورَّث ذاكرة أصول rootBundle المؤقتة بين الاختبارات، لأنها قد تحتفظ
+    // بمستقبلات مرتبطة بمنطقة زمنية سابقة فلا تكتمل في الاختبار التالي.
+    rootBundle.clear();
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
@@ -86,8 +96,8 @@ void main() {
     expect(find.text('رفيق الدرب'), findsOneWidget);
     expect(find.text('حدّد موقعك لعرض مواقيت الصلاة.'), findsWidgets);
 
-    await _scrollTo(tester, find.text('اختصارات سريعة'));
-    expect(find.text('اختصارات سريعة'), findsOneWidget);
+    await _scrollTo(tester, find.text('الأقسام والخدمات الإسلامية'));
+    expect(find.text('الأقسام والخدمات الإسلامية'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -137,8 +147,8 @@ void main() {
     expect(find.text('User profile'), findsNothing);
     expect(find.text(AppStrings.developerName), findsNothing);
 
-    await _scrollTo(tester, find.text('Quick access'));
-    expect(find.text('Quick access'), findsOneWidget);
+    await _scrollTo(tester, find.text('Islamic Sections & Services'));
+    expect(find.text('Islamic Sections & Services'), findsOneWidget);
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('locale_code'), 'en');
@@ -166,7 +176,7 @@ void main() {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'أحمد');
 
-    await tester.pageBack();
+    await _tapBack(tester);
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('أحمد'), findsOneWidget);
@@ -283,7 +293,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('وضع القراءة'), findsNothing);
 
-      await tester.pageBack();
+      await _tapBack(tester);
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.byType(QuranReaderScreen), findsNothing);

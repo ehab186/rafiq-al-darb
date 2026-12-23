@@ -53,7 +53,10 @@ class _AdhkarHomeScreenState extends State<AdhkarHomeScreen> {
       builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return Scaffold(
-            appBar: AppBar(title: Text(strings.adhkarTitle)),
+            appBar: AppBar(
+              centerTitle: true,
+              title: Text(strings.adhkarTitle),
+            ),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -75,14 +78,14 @@ class _AdhkarHomeScreenState extends State<AdhkarHomeScreen> {
     return Directionality(
       textDirection: direction,
       child: Scaffold(
-        appBar: AppBar(title: Text(strings.adhkarTitle)),
+        appBar: AppBar(
+          centerTitle: true,
+          title: Text(strings.adhkarTitle),
+        ),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           children: <Widget>[
-            _PreviewNotice(
-              title: strings.adhkarPreviewTitle,
-              body: strings.adhkarPreviewBody,
-            ),
+            _AdhkarBanner(strings: strings),
             const SizedBox(height: 12),
             _ContinueCard(
               strings: strings,
@@ -126,49 +129,77 @@ IconData _sectionIcon(AdhkarSectionId id) {
   };
 }
 
-class _PreviewNotice extends StatelessWidget {
-  const _PreviewNotice({required this.title, required this.body});
+class _AdhkarBanner extends StatelessWidget {
+  const _AdhkarBanner({required this.strings});
 
-  final String title;
-  final String body;
+  final AppStrings strings;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
+    final ThemeData theme = Theme.of(context);
+    final ColorScheme colors = theme.colorScheme;
+    final bool dark = theme.brightness == Brightness.dark;
+    final TextDirection direction =
+        strings.isArabic ? TextDirection.rtl : TextDirection.ltr;
+    // في الوضع الفاتح تأخذ البطاقة لون مستطيل العد التنازلي في الرئيسية.
+    final Color background =
+        dark ? colors.surfaceContainer : AppColors.lightCountdownSurface;
+    final Color titleColor = dark ? colors.onSurface : AppColors.cream;
+    final Color bodyColor = dark ? colors.onSurfaceVariant : AppColors.cream;
+
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
       decoration: BoxDecoration(
-        color: colors.secondaryContainer,
+        color: background,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant),
+        border: Border.all(color: AppColors.gold.withAlpha(120)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Icon(Icons.info_outline_rounded, color: colors.secondary, size: 21),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: colors.onSecondaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  body,
-                  style: TextStyle(
-                    color: colors.onSecondaryContainer,
-                    height: 1.5,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ],
+          Text(
+            strings.adhkarBannerTitle,
+            textAlign: TextAlign.center,
+            textDirection: direction,
+            style: TextStyle(
+              color: titleColor,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+              height: 1.5,
+              letterSpacing: 0.2,
             ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            textDirection: direction,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              // صندوق ثابت يوسّط أيقونة الشمس رأسيًا مع نص العبارة بدقة.
+              const SizedBox(
+                width: 38,
+                height: 38,
+                child: Center(
+                  child: Icon(
+                    Icons.wb_sunny_rounded,
+                    color: AppColors.gold,
+                    size: 36,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  strings.adhkarBannerBody,
+                  textDirection: direction,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    color: bodyColor,
+                    fontSize: 14.5,
+                    height: 1.6,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -185,6 +216,7 @@ class _ContinueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -208,6 +240,13 @@ class _ContinueCard extends StatelessWidget {
             onPressed: onPressed,
             icon: const Icon(Icons.play_arrow_rounded),
             label: Text(strings.adhkarContinueButton),
+            // في الوضع الفاتح يأخذ الزر لون خانات العد التنازلي في الرئيسية.
+            style: dark
+                ? null
+                : FilledButton.styleFrom(
+                    backgroundColor: AppColors.lightCountdownUnit,
+                    foregroundColor: AppColors.cream,
+                  ),
           ),
         ],
       ),
@@ -230,8 +269,10 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Material(
-      color: AppColors.emerald,
+      // الوضع الفاتح: أزرق مطابق لخلفية بطاقة الأذكار العلوية؛ الداكن كما هو.
+      color: isDark ? AppColors.emerald : AppColors.lightCountdownSurface,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,

@@ -57,15 +57,15 @@ abstract final class AdhkarCatalog {
   static const List<AdhkarSectionDefinition> sections = <AdhkarSectionDefinition>[
     AdhkarSectionDefinition(
       id: AdhkarSectionId.morning,
-      declaredItemCount: 17,
+      declaredItemCount: 14,
     ),
     AdhkarSectionDefinition(
       id: AdhkarSectionId.evening,
-      declaredItemCount: 17,
+      declaredItemCount: 16,
     ),
     AdhkarSectionDefinition(
       id: AdhkarSectionId.sleep,
-      declaredItemCount: 14,
+      declaredItemCount: 13,
     ),
     AdhkarSectionDefinition(
       id: AdhkarSectionId.waking,
@@ -73,12 +73,12 @@ abstract final class AdhkarCatalog {
     ),
     AdhkarSectionDefinition(
       id: AdhkarSectionId.afterPrayer,
-      declaredItemCount: 14,
+      declaredItemCount: 12,
       hasPrayerSessions: true,
     ),
     AdhkarSectionDefinition(
       id: AdhkarSectionId.selected,
-      declaredItemCount: 20,
+      declaredItemCount: 17,
     ),
   ];
 

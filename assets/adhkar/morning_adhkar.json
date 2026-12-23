@@ -1,0 +1,326 @@
+{
+    "schema_version":  2,
+    "section_id":  "morning",
+    "section_title":  "أذكار الصباح",
+    "content_status":  "draft_research_compilation_not_yet_finally_approved",
+    "items":  [
+                  {
+                      "id":  "morning_001",
+                      "title":  "آية الكرسي",
+                      "text":  "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "quran",
+                                        "surah":  "البقرة",
+                                        "ayah_start":  255,
+                                        "ayah_end":  255,
+                                        "collection":  null,
+                                        "hadith_number":  null
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://tanzil.net/#2:255",
+                      "notes":  "نص قرآني؛ لا تُضاف فضيلة مخصوصة إلا بدليل مستقل.",
+                      "steps":  [
+
+                                ],
+                      "order":  1
+                  },
+                  {
+                      "id":  "morning_002",
+                      "title":  "سورة الإخلاص",
+                      "text":  "قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "quran",
+                                        "surah":  "الإخلاص",
+                                        "ayah_start":  1,
+                                        "ayah_end":  4,
+                                        "collection":  null,
+                                        "hadith_number":  null
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://tanzil.net/#112:1",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  2
+                  },
+                  {
+                      "id":  "morning_003",
+                      "title":  "سورة الفلق",
+                      "text":  "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "quran",
+                                        "surah":  "الفلق",
+                                        "ayah_start":  1,
+                                        "ayah_end":  5,
+                                        "collection":  null,
+                                        "hadith_number":  null
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://tanzil.net/#113:1",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  3
+                  },
+                  {
+                      "id":  "morning_004",
+                      "title":  "سورة الناس",
+                      "text":  "قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "quran",
+                                        "surah":  "الناس",
+                                        "ayah_start":  1,
+                                        "ayah_end":  6,
+                                        "collection":  null,
+                                        "hadith_number":  null
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://tanzil.net/#114:1",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  4
+                  },
+                  {
+                      "id":  "morning_006",
+                      "title":  "سيد الاستغفار",
+                      "text":  "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي؛ فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح البخاري",
+                                        "hadith_number":  "6306",
+                                        "narrator":  "شداد بن أوس"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/bukhari:6306",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  5
+                  },
+                  {
+                      "id":  "morning_008",
+                      "title":  "بسم الله الذي لا يضر مع اسمه شيء",
+                      "text":  "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5088",
+                                        "narrator":  "عثمان بن عفان"
+                                    },
+                      "grading":  "حسن صحيح غريب",
+                      "grading_authority":  "الترمذي",
+                      "source_url":  "https://sunnah.com/abudawud:5088",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  6
+                  },
+                  {
+                      "id":  "morning_009",
+                      "title":  "اللهم بك أصبحنا",
+                      "text":  "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5068",
+                                        "narrator":  "أبو هريرة"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/abudawud:5068",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  7
+                  },
+                  {
+                      "id":  "morning_010",
+                      "title":  "ذكر جويرية رضي الله عنها بعد صلاة الصبح",
+                      "text":  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح مسلم",
+                                        "hadith_number":  "2726",
+                                        "narrator":  "جويرية بنت الحارث"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "مسلم",
+                      "source_url":  "https://dorar.net/h/KuBvklqY/osoul",
+                      "notes":  "ورد في حديث جويرية رضي الله عنها أن النبي ﷺ قال هذه الكلمات ثلاث مرات بعد أن خرج من عندها بكرة حين صلى الصبح. يثبت سياق الرواية بعد صلاة الصبح، ولا يُحوَّل ذلك إلى دعوى تخصيص تعبدي مستقل يتجاوز لفظ الحديث.",
+                      "steps":  [
+
+                                ],
+                      "order":  8
+                  },
+                  {
+                      "id":  "morning_011",
+                      "title":  "اللهم عافني في بدني",
+                      "text":  "اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ.",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5090",
+                                        "narrator":  "عبد الرحمن بن أبي بكرة"
+                                    },
+                      "grading":  "حسن",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://dorar.net/h/X085ab3d?osoul=1",
+                      "notes":  "ورد في رواية أبي داود 5090 أن هذا الدعاء يقال ثلاثًا حين يصبح وثلاثًا حين يمسي.",
+                      "steps":  [
+
+                                ],
+                      "order":  9
+                  },
+                  {
+                      "id":  "morning_012",
+                      "title":  "اللهم إني أعوذ بك من الكفر والفقر",
+                      "text":  "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ.",
+                      "repeat_count":  3,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5090",
+                                        "narrator":  "عبد الرحمن بن أبي بكرة"
+                                    },
+                      "grading":  "حسن",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://dorar.net/h/WPF6mvqF/osoul",
+                      "notes":  "ورد في رواية أبي داود 5090 ثلاثًا حين يصبح وثلاثًا حين يمسي. هذا هو النص المطول، وليس صيغة مختصرة مبتورة.",
+                      "steps":  [
+
+                                ],
+                      "order":  10
+                  },
+                  {
+                      "id":  "morning_013",
+                      "title":  "دعاء العفو والعافية",
+                      "text":  "اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، وَاحْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي، وَعَنْ يَمِينِي وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5074",
+                                        "narrator":  "ابن عمر"
+                                    },
+                      "grading":  "صحيح",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://sunnah.com/abudawud:5074",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  11
+                  },
+                  {
+                      "id":  "morning_014",
+                      "title":  "يا حي يا قيوم برحمتك أستغيث",
+                      "text":  "يَا حَيُّ يَا قَيُّومُ، بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "المستدرك للحاكم",
+                                        "hadith_number":  "2000",
+                                        "narrator":  "أنس بن مالك"
+                                    },
+                      "grading":  "صححه الألباني في صحيح الترغيب",
+                      "grading_authority":  "الألباني",
+                      "source_url":  "https://dorar.net/hadith/search?q=يا%20حي%20يا%20قيوم%20برحمتك%20أستغيث",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  12
+                  },
+                  {
+                      "id":  "morning_015",
+                      "title":  "اللهم فاطر السماوات والأرض عالم الغيب والشهادة",
+                      "text":  "اللَّهُمَّ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَشَرِّ الشَّيْطَانِ وَشِرْكِهِ.",
+                      "repeat_count":  1,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "سنن أبي داود",
+                                        "hadith_number":  "5067",
+                                        "narrator":  "أبو هريرة"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/abudawud:5067",
+                      "notes":  "",
+                      "steps":  [
+
+                                ],
+                      "order":  13
+                  },
+                  {
+                      "id":  "morning_017",
+                      "title":  "سبحان الله وبحمده مائة مرة",
+                      "text":  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ.",
+                      "repeat_count":  100,
+                      "reference":  {
+                                        "kind":  "hadith",
+                                        "surah":  null,
+                                        "ayah_start":  null,
+                                        "ayah_end":  null,
+                                        "collection":  "صحيح البخاري",
+                                        "hadith_number":  "6405",
+                                        "narrator":  "أبو هريرة"
+                                    },
+                      "grading":  null,
+                      "grading_authority":  null,
+                      "source_url":  "https://sunnah.com/bukhari:6405",
+                      "notes":  "ورد فضل قولها مائة مرة في اليوم؛ لا يُقيد هذا العدد بوقت الصباح وحده إلا وفق سياسة العرض المعتمدة.",
+                      "steps":  [
+
+                                ],
+                      "order":  14
+                  }
+              ]
+}

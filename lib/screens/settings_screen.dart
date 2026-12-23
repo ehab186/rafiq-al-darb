@@ -69,12 +69,13 @@ class SettingsScreen extends StatelessWidget {
             },
           ),
           const SizedBox(height: 22),
-          Container(
-            decoration: BoxDecoration(
-              color: colors.surfaceContainer,
+          Material(
+            color: colors.surfaceContainer,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: colors.outlineVariant),
+              side: BorderSide(color: colors.outlineVariant),
             ),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: <Widget>[
                 ListTile(

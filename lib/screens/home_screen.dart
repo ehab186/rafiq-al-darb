@@ -857,18 +857,25 @@ class _LocationCard extends StatelessWidget {
     final AppStrings strings = AppStrings.of(context);
     final ColorScheme colors = Theme.of(context).colorScheme;
     final _HomePalette palette = _HomePalette.of(context);
+    final bool isDark = palette.isDark;
+    // الوضع الفاتح فقط: خلفية زرقاء بلون خانات العد التنازلي ونص وأيقونة بيضاء.
+    final Color cardColor = isDark
+        ? colors.surfaceContainer
+        : AppColors.lightCountdownUnit;
+    final Color textColor = isDark ? colors.onSurface : Colors.white;
+    final Color iconColor = isDark ? colors.primary : Colors.white;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
       decoration: BoxDecoration(
-        color: colors.surfaceContainer,
+        color: cardColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colors.outlineVariant),
         boxShadow: palette.cardShadows,
       ),
       child: Row(
         children: <Widget>[
-          Icon(Icons.location_on_rounded, color: colors.primary, size: 20),
+          Icon(Icons.location_on_rounded, color: iconColor, size: 20),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -876,8 +883,8 @@ class _LocationCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: colors.onSurface,
-                fontSize: 13.5,
+                color: textColor,
+                fontSize: isDark ? 13.5 : 14.5,
                 fontWeight: FontWeight.w700,
                 height: 1.3,
               ),
