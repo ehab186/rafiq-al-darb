@@ -4,37 +4,53 @@ import '../models/prayer_times.dart';
 
 /// حساب مواقيت الصلوات الخمس محليًا (دون إنترنت) بالمعادلات الفلكية المعتادة.
 ///
-/// الطريقة الافتراضية: الهيئة المصرية العامة للمساحة (الفجر 19.5°، العشاء 17.5°).
+/// الطريقة الافتراضية: الهيئة المصرية العامة للمساحة (الفجر 19.5°، العشاء 17.5°)،
+/// ويمكن اختيار طرق عالمية أخرى ومذهب العصر وتصحيح يدوي بالدقائق لكل صلاة.
 /// النتائج تقريبية بدقة الدقيقة وتحتاج مطابقة بتقويم المسجد عند الحاجة، خصوصًا
 /// في خطوط العرض العالية حيث تُطبَّق معالجة تقريبية.
 abstract final class PrayerTimesCalculator {
   static const double _degree = math.pi / 180.0;
-  static const double _fajrAngle = 19.5;
-  static const double _ishaAngle = 17.5;
   static const double _riseSetAngle = 0.833;
-  static const double _asrFactor = 1.0;
 
   static List<PrayerEntry> calculate({
     required DateTime date,
     required double latitude,
     required double longitude,
     required Duration timeZoneOffset,
+    CalculationMethod method = CalculationMethod.egyptian,
+    AsrMadhab asrMadhab = AsrMadhab.shafiiMalikiHanbali,
+    double customFajrAngle = 18.0,
+    double customIshaAngle = 18.0,
+    Map<Prayer, int> adjustments = const <Prayer, int>{},
   }) {
     final double jd = _julian(date.year, date.month, date.day) - longitude / (15.0 * 24.0);
     final double shift = timeZoneOffset.inMinutes / 60.0 - longitude / 15.0;
 
-    final double fajr = _sunAngleTime(_fajrAngle, jd, 5.0 / 24.0, true, latitude) + shift;
+    final double fajrAngle = method == CalculationMethod.custom
+        ? customFajrAngle
+        : method.fajrAngle;
+    final double fajr =
+        _sunAngleTime(fajrAngle, jd, 5.0 / 24.0, true, latitude) + shift;
     final double dhuhr = _midDay(jd, 12.0 / 24.0) + shift;
-    final double asr = _asrTime(_asrFactor, jd, 13.0 / 24.0, latitude) + shift;
-    final double maghrib = _sunAngleTime(_riseSetAngle, jd, 18.0 / 24.0, false, latitude) + shift;
-    final double isha = _sunAngleTime(_ishaAngle, jd, 18.0 / 24.0, false, latitude) + shift;
+    final double asr =
+        _asrTime(asrMadhab.shadowFactor, jd, 13.0 / 24.0, latitude) + shift;
+    final double maghrib =
+        _sunAngleTime(_riseSetAngle, jd, 18.0 / 24.0, false, latitude) +
+        shift;
+    final int? ishaInterval = method.ishaIntervalMinutes;
+    final double ishaAngle = method == CalculationMethod.custom
+        ? customIshaAngle
+        : (method.ishaAngle ?? 18.0);
+    final double isha = ishaInterval != null
+        ? maghrib + ishaInterval / 60.0
+        : _sunAngleTime(ishaAngle, jd, 18.0 / 24.0, false, latitude) + shift;
 
     return <PrayerEntry>[
-      _entry(Prayer.fajr, date, fajr),
-      _entry(Prayer.dhuhr, date, dhuhr),
-      _entry(Prayer.asr, date, asr),
-      _entry(Prayer.maghrib, date, maghrib),
-      _entry(Prayer.isha, date, isha),
+      _entry(Prayer.fajr, date, fajr, adjustments),
+      _entry(Prayer.dhuhr, date, dhuhr, adjustments),
+      _entry(Prayer.asr, date, asr, adjustments),
+      _entry(Prayer.maghrib, date, maghrib, adjustments),
+      _entry(Prayer.isha, date, isha, adjustments),
     ];
   }
 
@@ -53,10 +69,16 @@ abstract final class PrayerTimesCalculator {
     return _dateTime(date, sunriseHours);
   }
 
-  static PrayerEntry _entry(Prayer prayer, DateTime date, double hours) {
+  static PrayerEntry _entry(
+    Prayer prayer,
+    DateTime date,
+    double hours,
+    Map<Prayer, int> adjustments,
+  ) {
+    final int adjustment = adjustments[prayer] ?? 0;
     return PrayerEntry(
       prayer: prayer,
-      time: _dateTime(date, hours),
+      time: _dateTime(date, hours).add(Duration(minutes: adjustment)),
     );
   }
 

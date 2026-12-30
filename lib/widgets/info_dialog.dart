@@ -9,7 +9,16 @@ void showInfoDialog(BuildContext context, String title, String body) {
     builder: (BuildContext dialogContext) {
       final AppStrings strings = AppStrings.of(dialogContext);
       return AlertDialog(
-        title: Text(title),
+        title: Row(
+          children: <Widget>[
+            Expanded(child: Text(title)),
+            IconButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              tooltip: strings.close,
+              icon: const Icon(Icons.close_rounded, size: 26),
+            ),
+          ],
+        ),
         content: SingleChildScrollView(
           child: Text(
             body,

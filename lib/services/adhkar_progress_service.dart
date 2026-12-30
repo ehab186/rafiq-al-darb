@@ -81,6 +81,9 @@ class AdhkarProgressController extends ChangeNotifier {
 
   bool isFavorite(String key) => _favorites.contains(key);
 
+  /// مفاتيح الأذكار المفضلة، لقسم المفضلة.
+  Set<String> get favoriteKeys => Set<String>.unmodifiable(_favorites);
+
   void increment({required String key, required int target}) {
     final int current = progressFor(key);
     if (current >= target) {

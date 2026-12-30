@@ -8,16 +8,20 @@ import '../l10n/app_strings.dart';
 import '../models/prayer_times.dart';
 import '../models/user_profile.dart';
 import '../screens/adhkar/adhkar_home_screen.dart';
-import '../screens/notifications_screen.dart';
-import '../screens/placeholder_screen.dart';
+import '../screens/favorites_screen.dart';
+import '../screens/hadith_screen.dart';
+import '../screens/more_screen.dart';
 import '../screens/prayer_times_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/qibla_screen.dart';
 import '../screens/quran/quran_reader_screen.dart';
+import '../screens/quran_radio_screen.dart';
 import '../screens/settings_screen.dart';
+import '../screens/tasbih_screen.dart';
 import '../services/date_formatter.dart';
 import '../state/app_state.dart';
 import '../theme/app_colors.dart';
+import '../widgets/app_bottom_bar.dart';
 import '../widgets/location_controls.dart';
 import '../widgets/user_avatar.dart';
 
@@ -90,8 +94,8 @@ class _HomePalette {
   final Color nextPrayerBorder;
 
   /// ألوان مستطيل العد التنازلي الكبير في الوضع الداكن.
-  static const Color countdownStart = Color(0xFF0D5C46);
-  static const Color countdownEnd = Color(0xFF102D26);
+  static const Color countdownStart = Color(0xFF0C4F3E);
+  static const Color countdownEnd = Color(0xFF0A4536);
   static const Color lightCountdownAccent = Color(0xFFD7E7F3);
   static const Color countdownGold = Color(0xFFD6AD65);
   static const Color countdownText = Color(0xFFF5F0E5);
@@ -105,11 +109,11 @@ class _HomePalette {
   ];
 
   static const List<Color> _darkPrayerCards = <Color>[
-    Color(0xFF0A1D28), // الفجر: أغمق من خلفية الصفحة.
-    Color(0xFF1C2012), // الظهر: زيتوني داكن.
-    Color(0xFF0A211C), // العصر: أخضر داكن.
-    Color(0xFF241611), // المغرب: بني داكن.
-    Color(0xFF171428), // العشاء: نيلي داكن.
+    Color(0xFF0A1D28), // الفجر: أزرق ليلي داكن.
+    Color(0xFF2A2A16), // الظهر: زيتوني داكن.
+    Color(0xFF0E352B), // العصر: أخضر داكن.
+    Color(0xFF3E2018), // المغرب: بني داكن.
+    Color(0xFF241E3A), // العشاء: بنفسجي ليلي داكن.
   ];
 
   static const List<Color> _lightPrayerIcons = <Color>[
@@ -172,12 +176,12 @@ class _HomePalette {
 
   static const _HomePalette dark = _HomePalette(
     isDark: true,
-    page: Color(0xFF102D26),
-    surfaceLowest: Color(0xFF081A15),
-    surfaceLow: Color(0xFF0C231D),
-    cardSurface: Color(0xFF173A31),
-    sageSurface: Color(0xFF1D453A),
-    highestSurface: Color(0xFF265246),
+    page: Color(0xFF072B23),
+    surfaceLowest: Color(0xFF05211B),
+    surfaceLow: Color(0xFF0A332A),
+    cardSurface: Color(0xFF0D3B30),
+    sageSurface: Color(0xFF12453A),
+    highestSurface: Color(0xFF1A5245),
     onSurface: Color(0xFFF7F3E8),
     onSurfaceVariant: Color(0xFFC9D2C8),
     primary: Color(0xFFD6AD65),
@@ -315,8 +319,15 @@ class _HomeScreenState extends State<HomeScreen> {
       _push(const AdhkarHomeScreen());
     } else if (index == 3) {
       _push(const QiblaScreen());
+    } else if (index == 4) {
+      _push(const MoreScreen());
     }
   }
+
+  // الترس والهلال واللغة بمقاس بصري متناسق ومساحة لمس واحدة متساوية.
+  static const double _barActionTouchSize = 44;
+  static const double _barActionIconSize = 26;
+  static const double _barActionTextSize = 18;
 
   Widget _barAction({
     required IconData icon,
@@ -328,12 +339,15 @@ class _HomeScreenState extends State<HomeScreen> {
       tooltip: tooltip,
       icon: Icon(
         icon,
-        size: 21,
+        size: _barActionIconSize,
         color: _HomePalette.of(context).onSurface,
       ),
       visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.all(8),
-      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(
+        minWidth: _barActionTouchSize,
+        minHeight: _barActionTouchSize,
+      ),
     );
   }
 
@@ -345,18 +359,32 @@ class _HomeScreenState extends State<HomeScreen> {
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
-      icon: Text(
-        label,
-        style: TextStyle(
-          color: _HomePalette.of(context).onSurface,
-          fontSize: 12.5,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
+      icon: SizedBox(
+        width: _barActionIconSize,
+        height: _barActionIconSize,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                color: _HomePalette.of(context).onSurface,
+                fontSize: _barActionTextSize,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.4,
+                height: 1,
+              ),
+            ),
+          ),
         ),
       ),
       visualDensity: VisualDensity.compact,
-      padding: const EdgeInsets.all(8),
-      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(
+        minWidth: _barActionTouchSize,
+        minHeight: _barActionTouchSize,
+      ),
     );
   }
 
@@ -369,108 +397,57 @@ class _HomeScreenState extends State<HomeScreen> {
     final _HomePalette palette = _HomePalette.of(context);
     final ThemeData localTheme = palette.theme(Theme.of(context));
 
+    // الرئيسية ٨ أقسام يومية في صفين، مرتبة بالأولوية، وباقي
+    // الأقسام والإعدادات في صفحة «المزيد» من الشريط السفلي.
     final List<_SectionItem> sections = <_SectionItem>[
       _SectionItem(
         label: strings.quran,
         icon: Icons.menu_book_rounded,
+        color: const Color(0xFFC69A3E),
         onTap: () => _push(const QuranReaderScreen()),
-      ),
-      _SectionItem(
-        label: strings.adhkar,
-        icon: Icons.format_quote_rounded,
-        onTap: () => _push(const AdhkarHomeScreen()),
-      ),
-      _SectionItem(
-        label: strings.tasbih,
-        icon: Icons.grain_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.tasbih,
-            description: strings.tasbihDescription,
-            icon: Icons.grain_rounded,
-          ),
-        ),
       ),
       _SectionItem(
         label: strings.prayerTimes,
         icon: Icons.schedule_rounded,
+        color: const Color(0xFFD96C2C),
         onTap: () => _push(const PrayerTimesScreen()),
+      ),
+      _SectionItem(
+        label: strings.adhkar,
+        icon: Icons.format_quote_rounded,
+        color: const Color(0xFFB24258),
+        onTap: () => _push(const AdhkarHomeScreen()),
+      ),
+      _SectionItem(
+        label: strings.recitations,
+        icon: Icons.radio_rounded,
+        color: const Color(0xFF1F8A9E),
+        onTap: () => _push(const QuranRadioScreen()),
+      ),
+      _SectionItem(
+        label: strings.tasbih,
+        icon: Icons.grain_rounded,
+        color: const Color(0xFF845CC4),
+        beads: true,
+        onTap: () => _push(const TasbihScreen()),
       ),
       _SectionItem(
         label: strings.qibla,
         icon: Icons.mosque_rounded,
+        color: const Color(0xFF4068BE),
         onTap: () => _push(const QiblaScreen()),
-      ),
-      _SectionItem(
-        label: strings.hijriCalendar,
-        icon: Icons.calendar_today_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.hijriCalendar,
-            description: strings.hijriCalendarDescription,
-            icon: Icons.calendar_today_rounded,
-          ),
-        ),
       ),
       _SectionItem(
         label: strings.hadith,
         icon: Icons.article_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.hadith,
-            description: strings.hadithDescription,
-            icon: Icons.article_rounded,
-          ),
-        ),
-      ),
-      _SectionItem(
-        label: strings.library,
-        icon: Icons.library_books_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.library,
-            description: strings.libraryDescription,
-            icon: Icons.library_books_rounded,
-          ),
-        ),
-      ),
-      _SectionItem(
-        label: strings.recitations,
-        icon: Icons.headphones_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.recitations,
-            description: strings.recitationsDescription,
-            icon: Icons.headphones_rounded,
-          ),
-        ),
+        color: const Color(0xFFA85A44),
+        onTap: () => _push(const HadithScreen()),
       ),
       _SectionItem(
         label: strings.favorites,
-        icon: Icons.bookmark_border_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.favorites,
-            description: strings.favoritesDescription,
-            icon: Icons.bookmark_border_rounded,
-          ),
-        ),
-      ),
-      _SectionItem(
-        label: strings.search,
-        icon: Icons.search_rounded,
-        onTap: () => _push(
-          PlaceholderScreen(
-            title: strings.search,
-            description: strings.searchDescription,
-            icon: Icons.search_rounded,
-          ),
-        ),
-      ),
-      _SectionItem(
-        label: strings.namesOfAllah,
-        icon: Icons.format_list_numbered_rounded,
-        onTap: null,
+        icon: Icons.bookmark_rounded,
+        color: const Color(0xFFC6363E),
+        onTap: () => _push(const FavoritesScreen()),
       ),
     ];
 
@@ -478,7 +455,7 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: palette.page,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        toolbarHeight: 60,
+        toolbarHeight: 74,
         backgroundColor: palette.page,
         foregroundColor: palette.onSurface,
         surfaceTintColor: Colors.transparent,
@@ -495,27 +472,42 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: state.toggleLocale,
           ),
           _barAction(
-            icon: Icons.dark_mode_outlined,
+            icon: Icons.dark_mode_rounded,
             tooltip: strings.themeTooltip(isDark: state.isDark),
             onPressed: state.toggleTheme,
-          ),
-          _barAction(
-            icon: Icons.notifications_none_rounded,
-            tooltip: strings.notifications,
-            onPressed: () => _push(const NotificationsScreen()),
           ),
           _barAction(
             icon: Icons.settings_rounded,
             tooltip: strings.settings,
             onPressed: () => _push(const SettingsScreen()),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 2),
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 24),
         children: <Widget>[
-          const _HomeHeader(),
+          Text(
+            strings.appName,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: palette.onSurface,
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            strings.slogan,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: palette.goldAccent,
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              height: 1.2,
+            ),
+          ),
           const SizedBox(height: 12),
           ValueListenableBuilder<DateTime>(
             valueListenable: _clock,
@@ -526,19 +518,18 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: 10),
           _DateSunriseRow(now: now, arabic: isArabic),
           const SizedBox(height: 12),
-          const _LocationCard(),
-          const SizedBox(height: 12),
           ValueListenableBuilder<DateTime>(
             valueListenable: _clock,
             builder: (BuildContext context, DateTime now, Widget? child) {
               return _PrayerTimesRow(now: now);
             },
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 20),
           Text(
             strings.quickAccess,
             style: localTheme.textTheme.titleMedium?.copyWith(
               color: palette.onSurface,
+              fontSize: 19,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -548,10 +539,10 @@ class _HomeScreenState extends State<HomeScreen> {
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+              crossAxisCount: 4,
               mainAxisSpacing: 10,
               crossAxisSpacing: 10,
-              childAspectRatio: 0.98,
+              childAspectRatio: 0.72,
             ),
             itemCount: sections.length,
             itemBuilder: (BuildContext context, int index) {
@@ -560,38 +551,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
+      // أيقونة المايك عائمة على مستوى التطبيق كله من app.dart.
+      bottomNavigationBar: AppBottomBar(
         selectedIndex: 0,
-        onDestinationSelected: (int index) =>
-            _handleNavigationTap(index, strings),
-        backgroundColor: palette.cardSurface,
-        indicatorColor: palette.primary.withAlpha(36),
-        destinations: <NavigationDestination>[
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: strings.home,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book_rounded),
-            label: strings.quranTabLabel,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.favorite_border_rounded),
-            selectedIcon: const Icon(Icons.favorite_rounded),
-            label: strings.adhkar,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.explore_outlined),
-            selectedIcon: const Icon(Icons.explore_rounded),
-            label: strings.qibla,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.more_horiz_rounded),
-            label: strings.more,
-          ),
-        ],
+        onTap: (int index) => _handleNavigationTap(index, strings),
       ),
     );
     return Theme(data: localTheme, child: scaffold);
@@ -602,12 +565,24 @@ class _SectionItem {
   const _SectionItem({
     required this.label,
     required this.icon,
+    required this.color,
     required this.onTap,
+    this.glyph,
+    this.beads = false,
   });
 
   final String label;
   final IconData icon;
+
+  /// لون ثابت للقسم، يعرفه المستخدم من لونه.
+  final Color color;
   final VoidCallback? onTap;
+
+  /// كلمة تُرسم داخل الدائرة بدل الأيقونة (أسماء الله الحسنى).
+  final String? glyph;
+
+  /// أيقونة سبحة مرسومة (التسبيح).
+  final bool beads;
 }
 
 class _SectionTile extends StatelessWidget {
@@ -617,42 +592,110 @@ class _SectionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
+    final _HomePalette palette = _HomePalette.of(context);
     return Material(
-      color: colors.surfaceContainer,
-      borderRadius: BorderRadius.circular(18),
+      color: palette.cardSurface,
+      borderRadius: BorderRadius.circular(20),
       child: InkWell(
         onTap: item.onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.outlineVariant),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: palette.outlineVariant.withAlpha(120)),
           ),
-          child: Column(
+          // FittedBox عشان الشاشات الضيقة والخط الكبير: المحتوى
+          // يصغر على قد البلاطة بدل ما يفيض براها.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Icon(item.icon, color: colors.primary, size: 28),
-              const SizedBox(height: 8),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: item.color,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(child: _sectionGlyph()),
+              ),
+              const SizedBox(height: 6),
               Text(
                 item.label,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: colors.onSurface,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
+                  color: palette.onSurface,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
                   height: 1.2,
                 ),
               ),
             ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _sectionGlyph() {
+    if (item.glyph != null) {
+      return Text(
+        item.glyph!,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 19,
+          fontWeight: FontWeight.w800,
+          height: 1.1,
+        ),
+      );
+    }
+    if (item.beads) {
+      return const SizedBox(
+        width: 32,
+        height: 32,
+        child: CustomPaint(painter: _BeadsPainter()),
+      );
+    }
+    return Icon(item.icon, color: Colors.white, size: 28);
+  }
+}
+
+/// سبحة: حبات بيضاء في دائرة وحبة ذهبية أسفلها.
+class _BeadsPainter extends CustomPainter {
+  const _BeadsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Offset center = Offset(size.width / 2, size.height / 2 - 2);
+    final double ring = size.width * 0.36;
+    final Paint bead = Paint()..color = Colors.white;
+    for (int i = 0; i < 14; i++) {
+      final double angle = (i / 14) * 2 * math.pi;
+      canvas.drawCircle(
+        Offset(
+          center.dx + ring * math.cos(angle),
+          center.dy + ring * math.sin(angle),
+        ),
+        3.4,
+        bead,
+      );
+    }
+    canvas.drawCircle(
+      Offset(center.dx, center.dy + ring + 6),
+      4.2,
+      Paint()..color = const Color(0xFFD6AD65),
+    );
+  }
+
+
+  @override
+  bool shouldRepaint(covariant _BeadsPainter oldDelegate) => false;
 }
 
 class _HomeProfileButton extends StatelessWidget {
@@ -671,20 +714,28 @@ class _HomeProfileButton extends StatelessWidget {
     final String displayName =
         hasCustomName ? savedName : strings.userNamePlaceholder;
 
+    final _HomePalette palette = _HomePalette.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(22),
-      child: Padding(
-        padding: EdgeInsets.zero,
+      borderRadius: BorderRadius.circular(99),
+      child: Container(
+        padding: const EdgeInsetsDirectional.fromSTEB(3, 2, 12, 2),
+        decoration: BoxDecoration(
+          color: palette.sageSurface,
+          borderRadius: BorderRadius.circular(99),
+        ),
         child: Row(
           children: <Widget>[
-            UserAvatar(profile: state.profile, size: 60),
-            const SizedBox(width: 6),
+            UserAvatar(profile: state.profile, size: 62),
+            const SizedBox(width: 7),
             Expanded(
-              child: Text(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
                 displayName,
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                softWrap: false,
                 textDirection: hasCustomName &&
                         RegExp(
                           r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
@@ -701,51 +752,12 @@ class _HomeProfileButton extends StatelessWidget {
                   letterSpacing: hasCustomName ? 0.0 : 0.3,
                   height: 1.25,
                 ),
+                ),
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class _HomeHeader extends StatelessWidget {
-  const _HomeHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppStrings strings = AppStrings.of(context);
-    final ColorScheme colors = Theme.of(context).colorScheme;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          strings.appName,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: colors.onSurface,
-            fontSize: 23,
-            fontWeight: FontWeight.w800,
-            height: 1.2,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          strings.slogan,
-          maxLines: 2,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: colors.onSurfaceVariant,
-            fontSize: 14.5,
-            fontWeight: FontWeight.w600,
-            height: 1.45,
-          ),
-        ),
-      ],
     );
   }
 }
@@ -763,14 +775,20 @@ class _DateSunriseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
     final AppStrings strings = AppStrings.of(context);
-    final ColorScheme colors = Theme.of(context).colorScheme;
+    final _HomePalette palette = _HomePalette.of(context);
     final DateTime? sunrise = state.schedule?.sunrise;
 
     final TextStyle dateStyle = TextStyle(
-      color: colors.onSurface,
-      fontSize: 12.5,
+      color: palette.onSurface,
+      fontSize: 14,
       fontWeight: FontWeight.w600,
-      height: 1.35,
+      height: 1.4,
+    );
+    final TextStyle sunriseStyle = TextStyle(
+      color: palette.goldAccent,
+      fontSize: 14.5,
+      fontWeight: FontWeight.w700,
+      height: 1.4,
     );
 
     return Row(
@@ -785,132 +803,42 @@ class _DateSunriseRow extends StatelessWidget {
                 textAlign: TextAlign.start,
                 style: dateStyle,
               ),
-              const SizedBox(height: 2),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Flexible(
-                    child: Text(
-                      DateFormatter.hijri(now, arabic: arabic),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.start,
-                      style: dateStyle,
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Icon(
-                    Icons.nights_stay_rounded,
-                    size: 14,
-                    color: colors.primary,
-                  ),
-                ],
+              Text(
+                DateFormatter.hijri(now, arabic: arabic),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.start,
+                style: dateStyle,
               ),
             ],
           ),
         ),
         const SizedBox(width: 10),
-        Column(
+        Row(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            Row(
+            Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Icon(
-                  Icons.wb_sunny_rounded,
-                  size: 15,
-                  color: _HomePalette.of(context).goldAccent,
-                ),
-                const SizedBox(width: 4),
+                Text(strings.sunrise, style: sunriseStyle),
                 Text(
-                  strings.sunrise,
-                  style: TextStyle(
-                    color: colors.onSurface,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    height: 1.35,
-                  ),
+                  sunrise == null
+                      ? '--:--'
+                      : DateFormatter.clock(sunrise, arabic: arabic),
+                  style: sunriseStyle,
                 ),
               ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              sunrise == null
-                  ? '--:--'
-                  : DateFormatter.clock(sunrise, arabic: arabic),
-              style: dateStyle,
+            const SizedBox(width: 6),
+            Icon(
+              Icons.wb_twilight_rounded,
+              size: 34,
+              color: palette.goldAccent,
             ),
           ],
         ),
       ],
-    );
-  }
-}
-
-class _LocationCard extends StatelessWidget {
-  const _LocationCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final AppState state = AppScope.of(context);
-    final AppStrings strings = AppStrings.of(context);
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    final _HomePalette palette = _HomePalette.of(context);
-    final bool isDark = palette.isDark;
-    // الوضع الفاتح فقط: خلفية زرقاء بلون خانات العد التنازلي ونص وأيقونة بيضاء.
-    final Color cardColor = isDark
-        ? colors.surfaceContainer
-        : AppColors.lightCountdownUnit;
-    final Color textColor = isDark ? colors.onSurface : Colors.white;
-    final Color iconColor = isDark ? colors.primary : Colors.white;
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.outlineVariant),
-        boxShadow: palette.cardShadows,
-      ),
-      child: Row(
-        children: <Widget>[
-          Icon(Icons.location_on_rounded, color: iconColor, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              state.homeLocationLabel(strings),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: textColor,
-                fontSize: isDark ? 13.5 : 14.5,
-                fontWeight: FontWeight.w700,
-                height: 1.3,
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          if (state.locationBusy)
-            const Padding(
-              padding: EdgeInsets.all(9),
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            )
-          else
-            IconButton.filledTonal(
-              onPressed: () => runLocationRefresh(context),
-              tooltip: strings.refreshLocation,
-              iconSize: 19,
-              padding: const EdgeInsets.all(8),
-              constraints: const BoxConstraints(minWidth: 38, minHeight: 38),
-              icon: const Icon(Icons.refresh_rounded),
-            ),
-        ],
-      ),
     );
   }
 }
@@ -984,183 +912,141 @@ class _NextPrayerCard extends StatelessWidget {
         ? null
         : (isArabic ? next.prayer.nameAr : next.prayer.nameEn);
 
+    final bool isTomorrow = next != null &&
+        (next.time.year != now.year ||
+            next.time.month != now.month ||
+            next.time.day != now.day);
+    final Duration remaining =
+        next == null ? Duration.zero : next.time.difference(now);
+    final Duration safe = remaining.isNegative ? Duration.zero : remaining;
+    final String countdownTextValue =
+        '${safe.inHours.toString().padLeft(2, '0')}:'
+        '${(safe.inMinutes % 60).toString().padLeft(2, '0')}:'
+        '${(safe.inSeconds % 60).toString().padLeft(2, '0')}';
+
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
           colors: countdownGradient,
         ),
-        border: Border.all(color: countdownAccent.withAlpha(150)),
+        border: Border.all(color: countdownAccent.withAlpha(170)),
       ),
       child: next == null || nextName == null
           ? Text(
               strings.prayerTimesNotAvailable,
+              textAlign: TextAlign.center,
               style: TextStyle(color: countdownText, fontSize: 13.5),
             )
           : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.schedule_rounded,
-                      color: countdownAccent,
-                      size: 18,
+                Text(
+                  isTomorrow
+                      ? '${strings.remainingTimeForPrayer(nextName)} (${strings.tomorrow})'
+                      : strings.remainingTimeForPrayer(nextName),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: countdownAccent,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    countdownTextValue,
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      color: countdownText,
+                      fontSize: 42,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                      letterSpacing: 1.5,
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        strings.remainingTimeForPrayer(nextName),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: countdownAccent,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (next.time.year != now.year ||
-                        next.time.month != now.month ||
-                        next.time.day != now.day)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: countdownAccent.withAlpha(40),
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                        child: Text(
-                          strings.tomorrow,
-                          style: TextStyle(
-                            color: countdownAccent,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        nextName,
-                        style: TextStyle(
-                          color: countdownText,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                          height: 1.15,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      DateFormatter.clock(next.time, arabic: isArabic),
-                      style: TextStyle(
-                        color: countdownText,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                _LocationPill(
+                  label: state.homeLocationLabel(strings),
+                  busy: state.locationBusy,
+                  textColor: countdownText,
+                  accentColor: countdownAccent,
+                  onTap: () => runLocationRefresh(context),
                 ),
-                const SizedBox(height: 10),
-                _CountdownRow(remaining: next.time.difference(now)),
               ],
             ),
     );
   }
 }
 
-class _CountdownRow extends StatelessWidget {
-  const _CountdownRow({required this.remaining});
+/// زرار الموقع داخل مستطيل العد التنازلي: المدينة والدولة، والضغط يحدّث الموقع.
+class _LocationPill extends StatelessWidget {
+  const _LocationPill({
+    required this.label,
+    required this.busy,
+    required this.textColor,
+    required this.accentColor,
+    required this.onTap,
+  });
 
-  final Duration remaining;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppStrings strings = AppStrings.of(context);
-    final Duration safe = remaining.isNegative ? Duration.zero : remaining;
-    final int hours = safe.inHours;
-    final int minutes = safe.inMinutes % 60;
-    final int seconds = safe.inSeconds % 60;
-
-    // ترتيب الخانات: الثواني في موضع الساعات السابق، ثم الدقائق، ثم الساعات
-    // في موضع الثواني السابق (العنصر الأول يبدأ من جهة البداية في RTL/LTR).
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: _CountUnit(value: seconds, label: strings.secondsLabel),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          child: _CountUnit(value: minutes, label: strings.minutesLabel),
-        ),
-        const SizedBox(width: 6),
-        Expanded(child: _CountUnit(value: hours, label: strings.hoursLabel)),
-      ],
-    );
-  }
-}
-
-class _CountUnit extends StatelessWidget {
-  const _CountUnit({required this.value, required this.label});
-
-  final int value;
   final String label;
+  final bool busy;
+  final Color textColor;
+  final Color accentColor;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final bool isDark = _HomePalette.of(context).isDark;
-    final _HomePalette palette = _HomePalette.of(context);
-    final Color unitText = isDark
-        ? AppColors.cream
-        : const Color(0xFFFBF6EA);
-    final Color unitAccent = isDark
-        ? AppColors.gold
-        : _HomePalette.lightCountdownAccent;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.deepGreen.withAlpha(150)
-            : palette.prayerIcons[Prayer.asr.index],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: unitAccent.withAlpha(isDark ? 70 : 90)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            value.toString().padLeft(2, '0'),
-            style: TextStyle(
-              color: unitText,
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-            ),
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(99),
+      child: InkWell(
+        onTap: busy ? null : onTap,
+        borderRadius: BorderRadius.circular(99),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 7),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(99),
+            border: Border.all(color: accentColor.withAlpha(200)),
           ),
-          const SizedBox(height: 1),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              label,
-              maxLines: 1,
-              style: TextStyle(
-                color: unitText.withAlpha(isDark ? 190 : 210),
-                fontSize: 9.5,
-                fontWeight: FontWeight.w600,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (busy)
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: accentColor,
+                  ),
+                )
+              else
+                Icon(Icons.location_on_rounded, color: accentColor, size: 20),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1239,87 +1125,6 @@ class _PrayerTimesRow extends StatelessWidget {
   }
 }
 
-/// أيقونة ممتلئة وملونة لكل صلاة، تُرسم من أيقونات Material أو CustomPaint.
-class _PrayerIcon extends StatelessWidget {
-  const _PrayerIcon({required this.prayer, required this.color});
-
-  final Prayer prayer;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return switch (prayer) {
-      Prayer.fajr => Icon(Icons.nightlight_round, size: 25, color: color),
-      Prayer.dhuhr => Icon(Icons.wb_sunny_rounded, size: 25, color: color),
-      Prayer.asr => SizedBox(
-          width: 27,
-          height: 27,
-          child: Stack(
-            children: <Widget>[
-              Positioned(
-                top: 0,
-                right: 0,
-                child: Icon(Icons.wb_sunny_rounded, size: 14, color: color),
-              ),
-              Positioned(
-                bottom: 0,
-                left: 0,
-                child: Icon(Icons.cloud_rounded, size: 22, color: color),
-              ),
-            ],
-          ),
-        ),
-      Prayer.maghrib => SizedBox(
-          width: 26,
-          height: 26,
-          child: CustomPaint(painter: _HorizonSunPainter(color: color)),
-        ),
-      Prayer.isha => Icon(Icons.nightlight_round, size: 25, color: color),
-    };
-  }
-}
-
-/// نصف قرص شمس فوق خط أفقي (المغرب).
-class _HorizonSunPainter extends CustomPainter {
-  const _HorizonSunPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double centerX = size.width / 2;
-    final double baseY = size.height * 0.62;
-    final double radius = size.width * 0.30;
-    final Rect disc = Rect.fromCircle(
-      center: Offset(centerX, baseY),
-      radius: radius,
-    );
-    final Path halfDisc = Path()
-      ..moveTo(disc.left, baseY)
-      ..arcTo(disc, math.pi, math.pi, false)
-      ..close();
-    final Paint fill = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    canvas.drawPath(halfDisc, fill);
-
-    final Paint line = Paint()
-      ..color = color
-      ..strokeWidth = 2.4
-      ..strokeCap = StrokeCap.round;
-    final double lineY = size.height * 0.80;
-    canvas.drawLine(
-      Offset(size.width * 0.08, lineY),
-      Offset(size.width * 0.92, lineY),
-      line,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _HorizonSunPainter oldDelegate) =>
-      oldDelegate.color != color;
-}
-
 class _PrayerTile extends StatelessWidget {
   const _PrayerTile({
     required this.prayer,
@@ -1342,9 +1147,6 @@ class _PrayerTile extends StatelessWidget {
         : (!palette.isDark && highlighted
               ? palette.sageSurface
               : palette.prayerCards[prayer.index]);
-    final Color iconColor = highlightedCream
-        ? palette.highlightedPrayerIcons[prayer.index]
-        : palette.prayerIcons[prayer.index];
     final Color nameColor = highlightedCream
         ? palette.nextPrayerText
         : (palette.isDark ? Colors.white : palette.onSurface);
@@ -1368,8 +1170,6 @@ class _PrayerTile extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _PrayerIcon(prayer: prayer, color: iconColor),
-          const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -1377,12 +1177,12 @@ class _PrayerTile extends StatelessWidget {
               maxLines: 1,
               style: TextStyle(
                 color: nameColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                fontWeight: FontWeight.w800,
               ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 5),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -1390,7 +1190,7 @@ class _PrayerTile extends StatelessWidget {
               maxLines: 1,
               style: TextStyle(
                 color: timeColor,
-                fontSize: 11.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
               ),
             ),

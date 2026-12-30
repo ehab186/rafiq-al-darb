@@ -275,9 +275,10 @@ void main() {
         state.locationLabel(AppStrings.fromLocale(const Locale('ar'))),
         'القاهرة، مصر',
       );
+      // بالإنجليزية الفاصلة إنجليزية، وبالعربية فاصلة عربية.
       expect(
         state.locationLabel(AppStrings.fromLocale(const Locale('en'))),
-        'القاهرة، مصر',
+        'القاهرة, مصر',
       );
 
       state.dispose();
@@ -299,6 +300,25 @@ void main() {
       expect(reloaded.city, 'القاهرة');
       expect(reloaded.country, 'مصر');
       reloaded.dispose();
+    });
+
+    test('horizontal speed defaults to 2 and keeps saved values', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final AppState defaults = AppState();
+      await defaults.load();
+      expect(defaults.horizontalSpeed, 2);
+      expect(defaults.verticalSpeed, 3);
+      defaults.dispose();
+      await Future<void>.delayed(Duration.zero);
+
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'horizontal_speed': 7,
+      });
+      final AppState saved = AppState();
+      await saved.load();
+      expect(saved.horizontalSpeed, 7);
+      saved.dispose();
+      await Future<void>.delayed(Duration.zero);
     });
   });
 }

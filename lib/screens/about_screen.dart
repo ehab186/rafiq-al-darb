@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/app_strings.dart';
 import '../services/version_service.dart';
 import '../theme/app_colors.dart';
-import '../widgets/app_logo.dart';
 import 'welcome_screen.dart';
 
 /// صفحة «حول التطبيق»: النص المعتمد، اسم المطور، ورقم الإصدار من إعدادات البناء.
 class AboutScreen extends StatefulWidget {
-  const AboutScreen({super.key});
+  const AboutScreen({super.key, this.embedded = false});
+
+  /// جوه مستطيل «حول البرنامج» في الإعدادات العامة من غير Scaffold.
+  final bool embedded;
 
   @override
   State<AboutScreen> createState() => _AboutScreenState();
@@ -28,12 +30,18 @@ class _AboutScreenState extends State<AboutScreen> {
     final AppStrings strings = AppStrings.of(context);
     final ColorScheme colors = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      appBar: AppBar(title: Text(strings.aboutApp)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
-        children: <Widget>[
-          const Center(child: AppLogo(size: 96)),
+    final List<Widget> content = <Widget>[
+          Center(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                'assets/images/rafiq_in_app_icon.png',
+                width: 120,
+                height: 120,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           Text(
             strings.appName,
@@ -146,7 +154,18 @@ class _AboutScreenState extends State<AboutScreen> {
               ],
             ),
           ),
-        ],
+    ];
+    if (widget.embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: content,
+      );
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(strings.aboutApp)),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 36),
+        children: content,
       ),
     );
   }
@@ -175,7 +194,8 @@ class _InfoRow extends StatelessWidget {
             label,
             style: TextStyle(
               color: colors.onSurfaceVariant,
-              fontSize: 13.5,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -185,8 +205,8 @@ class _InfoRow extends StatelessWidget {
           textAlign: TextAlign.end,
           style: TextStyle(
             color: colors.onSurface,
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],

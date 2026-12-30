@@ -148,15 +148,51 @@ class LocationService {
     if (placemarks.isEmpty) {
       return const _ResolvedLocationName();
     }
-    final Placemark placemark = placemarks.first;
-    return _ResolvedLocationName(
-      city: _firstNonEmpty(<String?>[
-        placemark.locality,
-        placemark.subAdministrativeArea,
-        placemark.administrativeArea,
-      ]),
-      country: _firstNonEmpty(<String?>[placemark.country]),
-    );
+    // نفحص كل النتائج لا أولها فقط، ونختار المدينة لا اسم الحي أو المنطقة:
+    // في مصر تعيد الخدمة اسم المنطقة في locality (مثل «المندرة قبلي»)
+    // بينما المدينة/المحافظة في administrativeArea (مثل «الإسكندرية»)،
+    // وفي بقية الدول locality هي المدينة عادة. والبلد من country.
+    String? country;
+    for (final Placemark placemark in placemarks) {
+      country ??= _firstNonEmpty(<String?>[placemark.country]);
+    }
+    final bool isEgypt =
+        country == 'مصر' ||
+        country?.toLowerCase() == 'egypt' ||
+        placemarks.first.isoCountryCode == 'EG';
+    String? city;
+    for (final Placemark placemark in placemarks) {
+      city ??= _firstNonEmpty(
+        isEgypt
+            ? <String?>[
+                _stripGovernoratePrefix(placemark.administrativeArea),
+                placemark.subAdministrativeArea,
+                placemark.locality,
+              ]
+            : <String?>[
+                placemark.locality,
+                placemark.subAdministrativeArea,
+                placemark.administrativeArea,
+              ],
+      );
+      if (city != null) {
+        break;
+      }
+    }
+    return _ResolvedLocationName(city: city, country: country);
+  }
+
+  static String? _stripGovernoratePrefix(String? value) {
+    if (value == null) {
+      return null;
+    }
+    String trimmed = value.trim();
+    for (final String prefix in <String>['محافظة ', 'Governorate of ']) {
+      if (trimmed.startsWith(prefix)) {
+        trimmed = trimmed.substring(prefix.length).trim();
+      }
+    }
+    return trimmed.isEmpty ? null : trimmed;
   }
 
   static String? _firstNonEmpty(List<String?> values) {

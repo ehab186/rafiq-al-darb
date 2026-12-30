@@ -1,14 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_strings.dart';
+import '../../models/quran_ayah_map.dart';
 import '../../models/quran_index.dart';
 import '../../theme/app_colors.dart';
 
 /// نافذة فهرس القرآن السفلية: ثلاثة تبويبات (السور/الأجزاء/الانتقال إلى صفحة)
 /// مع بحث في السور، وتعيد الصفحة المختارة مع رقم السورة إن اختيرت سورة.
+///
+/// تُحسب صفحات بدايات السور والأجزاء من [ayahMap] مباشرة، ولا تُستخدم حقول
+/// ملخص الصفحات في الفهرس كمرجع مكاني.
 Future<QuranPageSelection?> showQuranIndexSheet(
   BuildContext context, {
   required QuranIndex index,
+  required QuranAyahMap ayahMap,
   required int currentPage,
 }) {
   return showModalBottomSheet<QuranPageSelection>(
@@ -17,29 +22,10 @@ Future<QuranPageSelection?> showQuranIndexSheet(
     useSafeArea: true,
     showDragHandle: true,
     builder: (BuildContext sheetContext) {
-      return _QuranIndexSheet(index: index, currentPage: currentPage);
-    },
-  );
-}
-
-class _QuranIndexSheet extends StatelessWidget {
-  const _QuranIndexSheet({
-    required this.index,
-    required this.currentPage,
-  });
-
-  final QuranIndex index;
-  final int currentPage;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppStrings strings = AppStrings.of(context);
-    final ColorScheme colors = Theme.of(context).colorScheme;
-
-    return SizedBox(
-      height: MediaQuery.sizeOf(context).height * 0.82,
-      child: DefaultTabController(
-        length: 3,
+      final AppStrings strings = AppStrings.of(sheetContext);
+      final ColorScheme colors = Theme.of(sheetContext).colorScheme;
+      return SizedBox(
+        height: MediaQuery.sizeOf(sheetContext).height * 0.82,
         child: Column(
           children: <Widget>[
             Padding(
@@ -53,38 +39,91 @@ class _QuranIndexSheet extends StatelessWidget {
                 ),
               ),
             ),
-            TabBar(
-              labelStyle: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-              tabs: <Widget>[
-                Tab(text: strings.surahsTab),
-                Tab(text: strings.juzsTab),
-                Tab(text: strings.pageTab),
-              ],
-            ),
             Expanded(
-              child: TabBarView(
-                children: <Widget>[
-                  _SurahsTab(index: index),
-                  _JuzsTab(index: index),
-                  _PageTab(currentPage: currentPage),
-                ],
+              child: QuranIndexView(
+                index: index,
+                ayahMap: ayahMap,
+                currentPage: currentPage,
+                onSelected: (QuranPageSelection selection) {
+                  Navigator.of(sheetContext).pop(selection);
+                },
               ),
             ),
           ],
         ),
+      );
+    },
+  );
+}
+
+/// عرض فهرس القرآن بتبويباته الثلاثة دون إطار نافذة، ليُستخدم كشاشة أولى
+/// للقارئ أو داخل النافذة السفلية.
+class QuranIndexView extends StatelessWidget {
+  const QuranIndexView({
+    required this.index,
+    required this.ayahMap,
+    required this.currentPage,
+    required this.onSelected,
+    super.key,
+  });
+
+  final QuranIndex index;
+  final QuranAyahMap ayahMap;
+  final int currentPage;
+  final ValueChanged<QuranPageSelection> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppStrings strings = AppStrings.of(context);
+    return DefaultTabController(
+      length: 3,
+      child: Column(
+        children: <Widget>[
+          TabBar(
+            labelStyle: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            tabs: <Widget>[
+              Tab(text: strings.surahsTab),
+              Tab(text: strings.juzsTab),
+              Tab(text: strings.pageTab),
+            ],
+          ),
+          Expanded(
+            child: TabBarView(
+              children: <Widget>[
+                _SurahsTab(
+                  index: index,
+                  ayahMap: ayahMap,
+                  onSelected: onSelected,
+                ),
+                _JuzsTab(ayahMap: ayahMap, onSelected: onSelected),
+                _PageTab(
+                  currentPage: currentPage,
+                  ayahMap: ayahMap,
+                  onSelected: onSelected,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
 class _SurahsTab extends StatefulWidget {
-  const _SurahsTab({required this.index});
+  const _SurahsTab({
+    required this.index,
+    required this.ayahMap,
+    required this.onSelected,
+  });
 
   final QuranIndex index;
+  final QuranAyahMap ayahMap;
+  final ValueChanged<QuranPageSelection> onSelected;
 
   @override
   State<_SurahsTab> createState() => _SurahsTabState();
@@ -165,48 +204,88 @@ class _SurahsTabState extends State<_SurahsTab> {
                   ),
                 )
               : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                   itemCount: items.length,
                   itemBuilder: (BuildContext context, int position) {
                     final SurahInfo surah = items[position];
-                    return ListTile(
-                      dense: true,
-                      leading: CircleAvatar(
-                        radius: 18,
-                        backgroundColor: AppColors.emerald,
-                        child: Text(
-                          '${surah.number}',
-                          style: const TextStyle(
-                            color: AppColors.cream,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
+                    final int startPage = widget.ayahMap.pageOfSurah(
+                      surah.number,
+                    );
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Material(
+                        color: colors.surfaceContainer,
+                        borderRadius: BorderRadius.circular(14),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () => widget.onSelected(
+                            QuranPageSelection(
+                              page: startPage,
+                              surahNumber: surah.number,
+                            ),
                           ),
-                        ),
-                      ),
-                      title: Text(
-                        strings.isArabic ? surah.nameAr : surah.nameEn,
-                        style: TextStyle(
-                          color: colors.onSurface,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      subtitle: Text(
-                        strings.surahSubtitle(
-                          isMeccan: surah.isMeccan,
-                          ayahs: surah.ayahCount,
-                          page: surah.startPage,
-                        ),
-                        style: TextStyle(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 11.5,
-                        ),
-                      ),
-                      trailing: const Icon(Icons.chevron_left_rounded, size: 20),
-                      onTap: () => Navigator.of(context).pop(
-                        QuranPageSelection(
-                          page: surah.startPage,
-                          surahNumber: surah.number,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: colors.outlineVariant,
+                              ),
+                            ),
+                            child: Row(
+                              children: <Widget>[
+                                CircleAvatar(
+                                  radius: 17,
+                                  backgroundColor: AppColors.emerald,
+                                  child: Text(
+                                    '${surah.number}',
+                                    style: const TextStyle(
+                                      color: AppColors.cream,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      Text(
+                                        strings.isArabic
+                                            ? surah.nameAr
+                                            : surah.nameEn,
+                                        style: TextStyle(
+                                          color: colors.onSurface,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      Text(
+                                        strings.surahSubtitle(
+                                          isMeccan: surah.isMeccan,
+                                          ayahs: surah.ayahCount,
+                                          page: startPage,
+                                        ),
+                                        style: TextStyle(
+                                          color: colors.onSurfaceVariant,
+                                          fontSize: 11.5,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.chevron_left_rounded,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     );
@@ -219,22 +298,25 @@ class _SurahsTabState extends State<_SurahsTab> {
 }
 
 class _JuzsTab extends StatelessWidget {
-  const _JuzsTab({required this.index});
+  const _JuzsTab({required this.ayahMap, required this.onSelected});
 
-  final QuranIndex index;
+  final QuranAyahMap ayahMap;
+  final ValueChanged<QuranPageSelection> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final AppStrings strings = AppStrings.of(context);
     final ColorScheme colors = Theme.of(context).colorScheme;
-    final int count = index.juzStartPages.length;
+    final int count = ayahMap.juzCount;
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       itemCount: count,
       itemBuilder: (BuildContext context, int position) {
         final int juzNumber = position + 1;
-        final int startPage = index.juzStartPages[position];
+        final int startPage = ayahMap.pageOfGlobalIndex(
+          ayahMap.juzStartGlobalIndex[position],
+        );
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Material(
@@ -242,9 +324,7 @@ class _JuzsTab extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             child: InkWell(
               borderRadius: BorderRadius.circular(14),
-              onTap: () => Navigator.of(context).pop(
-                QuranPageSelection(page: startPage),
-              ),
+              onTap: () => onSelected(QuranPageSelection(page: startPage)),
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
@@ -300,9 +380,15 @@ class _JuzsTab extends StatelessWidget {
 }
 
 class _PageTab extends StatefulWidget {
-  const _PageTab({required this.currentPage});
+  const _PageTab({
+    required this.currentPage,
+    required this.ayahMap,
+    required this.onSelected,
+  });
 
   final int currentPage;
+  final QuranAyahMap ayahMap;
+  final ValueChanged<QuranPageSelection> onSelected;
 
   @override
   State<_PageTab> createState() => _PageTabState();
@@ -320,13 +406,13 @@ class _PageTabState extends State<_PageTab> {
 
   void _submit(AppStrings strings) {
     final int? page = int.tryParse(_controller.text.trim());
-    if (page == null || page < 1 || page > QuranIndex.pageCount) {
+    if (page == null || page < 1 || page > widget.ayahMap.pageCount) {
       setState(() {
         _error = strings.invalidPage;
       });
       return;
     }
-    Navigator.of(context).pop(QuranPageSelection(page: page));
+    widget.onSelected(QuranPageSelection(page: page));
   }
 
   @override

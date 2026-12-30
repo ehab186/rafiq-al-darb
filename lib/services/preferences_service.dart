@@ -28,6 +28,14 @@ class PreferencesService {
   static const String _cityKey = 'location_city';
   static const String _countryKey = 'location_country';
   static const String _locationNameLocaleKey = 'location_name_locale';
+  static const String _calculationMethodKey = 'calculation_method';
+  static const String _asrMadhabKey = 'asr_madhab';
+  static const String _prayerAdjustmentPrefix = 'prayer_adjust_';
+  static const String _utcOffsetMinutesKey = 'utc_offset_minutes';
+  static const String _dstEnabledKey = 'dst_enabled';
+  static const String _customFajrAngleKey = 'custom_fajr_angle';
+  static const String _customIshaAngleKey = 'custom_isha_angle';
+  static const String _adhanSettingsKey = 'adhan_settings_json';
 
   bool get welcomeSeen => _store?.getBool(_welcomeSeenKey) ?? false;
 
@@ -156,7 +164,7 @@ class PreferencesService {
     await store.setInt(_verticalSpeedKey, value);
   }
 
-  int get horizontalSpeed => _store?.getInt(_horizontalSpeedKey) ?? 3;
+  int get horizontalSpeed => _store?.getInt(_horizontalSpeedKey) ?? 2;
 
   Future<void> setHorizontalSpeed(int value) async {
     final SharedPreferences? store = _store;
@@ -166,7 +174,8 @@ class PreferencesService {
     await store.setInt(_horizontalSpeedKey, value);
   }
 
-  int get pageColor => _store?.getInt(_pageColorKey) ?? 0;
+  /// الافتراضي هو المظهر الأوسط (1)؛ اختيار المستخدم المحفوظ يُحترم.
+  int get pageColor => _store?.getInt(_pageColorKey) ?? 1;
 
   Future<void> setPageColor(int value) async {
     final SharedPreferences? store = _store;
@@ -211,6 +220,126 @@ class PreferencesService {
     await _setOptionalString(store, _cityKey, city);
     await _setOptionalString(store, _countryKey, country);
     await store.setString(_locationNameLocaleKey, nameLocaleCode);
+  }
+
+  String? get calculationMethod => _store?.getString(_calculationMethodKey);
+
+  Future<void> setCalculationMethod(String value) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setString(_calculationMethodKey, value);
+  }
+
+  String? get asrMadhab => _store?.getString(_asrMadhabKey);
+
+  Future<void> setAsrMadhab(String value) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setString(_asrMadhabKey, value);
+  }
+
+  int prayerAdjustment(String prayerName) {
+    return _store?.getInt('$_prayerAdjustmentPrefix$prayerName') ?? 0;
+  }
+
+  Future<void> setPrayerAdjustment(String prayerName, int minutes) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setInt('$_prayerAdjustmentPrefix$prayerName', minutes);
+  }
+
+  int? get utcOffsetMinutes => _store?.getInt(_utcOffsetMinutesKey);
+
+  Future<void> setUtcOffsetMinutes(int value) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setInt(_utcOffsetMinutesKey, value);
+  }
+
+  bool get dstEnabled => _store?.getBool(_dstEnabledKey) ?? false;
+
+  Future<void> setDstEnabled(bool value) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setBool(_dstEnabledKey, value);
+  }
+
+  double get customFajrAngle => _store?.getDouble(_customFajrAngleKey) ?? 18.0;
+
+  double get customIshaAngle => _store?.getDouble(_customIshaAngleKey) ?? 18.0;
+
+  Future<void> setCustomAngles({
+    required double fajrAngle,
+    required double ishaAngle,
+  }) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setDouble(_customFajrAngleKey, fajrAngle);
+    await store.setDouble(_customIshaAngleKey, ishaAngle);
+  }
+
+  String? get adhanSettingsJson => _store?.getString(_adhanSettingsKey);
+
+  Future<void> setAdhanSettingsJson(String value) async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    await store.setString(_adhanSettingsKey, value);
+  }
+
+  /// إعادة ضبط الإعدادات للافتراضية: بيمسح مفاتيح الإعدادات بس،
+  /// وبيسيب بيانات المستخدم زي ما هي: الاسم والصورة، العلامات
+  /// المرجعية وآخر صفحة، التظليل والملاحظات، مفضلة الأذكار
+  /// وتقدمها، والموقع المحفوظ.
+  Future<void> resetSettingsToDefaults() async {
+    final SharedPreferences? store = _store;
+    if (store == null) {
+      return;
+    }
+    const List<String> settingKeys = <String>[
+      _localeKey,
+      _themeKey,
+      _fontSizeKey,
+      _readingModeKey,
+      _verticalSpeedKey,
+      _horizontalSpeedKey,
+      _pageColorKey,
+      _calculationMethodKey,
+      _asrMadhabKey,
+      _utcOffsetMinutesKey,
+      _dstEnabledKey,
+      _customFajrAngleKey,
+      _customIshaAngleKey,
+      _adhanSettingsKey,
+      // إعادة الضبط ترجع معالج إعداد أول مرة من الأول.
+      _welcomeSeenKey,
+      // إعدادات في خدمات تانية، نفس مفاتيحها بالحرف:
+      'quran_audio_default_reciter',
+      'adhkar_font_size',
+      'adhkar_show_diacritics',
+    ];
+    for (final String key in settingKeys) {
+      await store.remove(key);
+    }
+    // تصحيحات مواقيت كل صلاة اليدوية.
+    for (final String key in store.getKeys().toList()) {
+      if (key.startsWith(_prayerAdjustmentPrefix)) {
+        await store.remove(key);
+      }
+    }
   }
 
   Future<void> _setOptionalString(

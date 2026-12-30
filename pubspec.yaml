@@ -22,6 +22,12 @@ dependencies:
   image_picker: ^1.2.4
   # تحويل التاريخ الميلادي إلى الهجري (أم القرى) دون إنترنت.
   hijri: ^3.0.1
+  # تشغيل تلاوات المصحف بثًا عبر الإنترنت ومن الملفات المحملة.
+  just_audio: ^0.10.5
+  # مجلد مستندات التطبيق لحفظ التلاوات المحملة للاستماع بدون إنترنت.
+  path_provider: ^2.1.5
+  # التعرف على الكلام للأوامر الصوتية بمحرك الهاتف نفسه.
+  speech_to_text: ^7.3.0
 
 dev_dependencies:
   flutter_test:
@@ -31,9 +37,36 @@ flutter:
   uses-material-design: true
   assets:
     - assets/quran/quran_index.json
+    - assets/quran/quran_ayah_map.json
+    - assets/quran/uthmani.txt
+    - assets/quran/clean.txt
+    - assets/quran/quran.txt
+    - assets/quran/tafsir_muyassar.json
+    - assets/quran/tafsir_ibn_kathir.json
+    - assets/quran/translation_english.json
+    - assets/quran/translation_french.json
+    - assets/quran/translation_urdu.json
+    - assets/quran/translation_indonesian.json
+    - assets/quran/translation_turkish.json
+    - assets/quran/translation_russian.json
     - assets/adhkar/morning_adhkar.json
     - assets/adhkar/evening_adhkar.json
     - assets/adhkar/sleep_adhkar.json
     - assets/adhkar/waking_adhkar.json
     - assets/adhkar/after_prayer_adhkar.json
     - assets/adhkar/selected_adhkar.json
+    - assets/adhan/
+    - assets/adhan_themes/
+    - assets/sunrise/
+    - assets/reminders/
+    - assets/dua/
+    - assets/iqama/
+    - assets/duha/
+    - assets/ramadan/
+    - assets/library/
+    - assets/hadith/
+    - assets/salawat/
+    - assets/stories/
+    - assets/hajj/
+    - assets/allah_names/
+    - assets/images/rafiq_in_app_icon.png

@@ -6,9 +6,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rafiq_al_darb/app.dart';
 import 'package:rafiq_al_darb/l10n/app_strings.dart';
 import 'package:rafiq_al_darb/screens/home_screen.dart';
+import 'package:rafiq_al_darb/screens/quran/quran_index_sheet.dart';
 import 'package:rafiq_al_darb/screens/quran/quran_page_view.dart';
 import 'package:rafiq_al_darb/screens/quran/quran_reader_screen.dart';
-import 'package:rafiq_al_darb/screens/welcome_screen.dart';
+import 'package:rafiq_al_darb/screens/onboarding_screen.dart';
 import 'package:rafiq_al_darb/theme/app_colors.dart';
 
 Future<void> _disposeTree(WidgetTester tester) async {
@@ -32,6 +33,23 @@ Future<void> _scrollTo(WidgetTester tester, Finder target) async {
     maxScrolls: 30,
   );
   await tester.pumpAndSettle();
+}
+
+/// يختار سورة من فهرس السور المعروض حاليًا (شاشة الفهرس أو نافذتها).
+Future<void> _selectSurahFromIndex(
+  WidgetTester tester,
+  String surahName,
+) async {
+  final Finder search = find.byType(TextField).first;
+  await tester.enterText(search, surahName);
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(InkWell, surahName));
+  await tester.pumpAndSettle();
+}
+
+/// يحدد قيمة السرعة الظاهرة داخل لوحة التمرير التلقائي دون الخلط مع رقم الصفحة.
+Finder _autoSpeedLabel(String value) {
+  return find.text('سرعة القراءة ($value)');
 }
 
 /// ينتظر اكتمال أي عمل غير متزامن حقيقي (مثل تحميل أصل أو قناة أصلية) ثم
@@ -65,53 +83,87 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
-  testWidgets('first run shows the literal welcome text and closes to home', (
-    WidgetTester tester,
-  ) async {
-    await tester.pumpWidget(const RafiqAlDarbApp());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'first run shows onboarding welcome, terms gate, then home on skip',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(const RafiqAlDarbApp());
+      await tester.pumpAndSettle();
 
-    expect(find.byType(WelcomeScreen), findsOneWidget);
-    expect(
-      find.text(
-        'رفيق الدرب تطبيق مجانى خالص لوجه الله تعالى وخالى تماماً من الاعلانات نسألكم الدعاء بظهر الغيب.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('إغلاق'), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(
+        find.text(
+          'رفيق الدرب تطبيق مجاني خالص لوجه الله تعالى وخالي تمامًا '
+          'من الإعلانات، نسألكم الدعاء بظهر الغيب.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('إغلاق'), findsOneWidget);
 
-    final BuildContext context = tester.element(find.byType(WelcomeScreen));
-    expect(Directionality.of(context), TextDirection.rtl);
-    expect(Theme.of(context).brightness, Brightness.dark);
-    expect(Theme.of(context).colorScheme.primary, AppColors.gold);
+      final BuildContext context = tester.element(
+        find.byType(OnboardingScreen),
+      );
+      expect(Directionality.of(context), TextDirection.rtl);
+      expect(Theme.of(context).brightness, Brightness.dark);
 
-    await tester.ensureVisible(find.text('إغلاق'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('إغلاق'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('إغلاق'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('إغلاق'));
+      await tester.pumpAndSettle();
 
-    expect(find.byType(WelcomeScreen), findsNothing);
-    expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('مستخدم رفيق الدرب'), findsOneWidget);
-    expect(find.text('رفيق الدرب'), findsOneWidget);
-    expect(find.text('حدّد موقعك لعرض مواقيت الصلاة.'), findsWidgets);
+      // خطوة اللغة: الموافقة على الشروط بوابة قبل «التالي».
+      expect(find.text('اللغة'), findsWidgets);
+      expect(find.text('أوافق'), findsOneWidget);
+      expect(find.text('الشروط والأحكام'), findsOneWidget);
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('برجاء الموافقة على الشروط والأحكام أولًا'),
+        findsOneWidget,
+      );
+      expect(find.byType(HomeScreen), findsNothing);
 
-    await _scrollTo(tester, find.text('الأقسام والخدمات الإسلامية'));
-    expect(find.text('الأقسام والخدمات الإسلامية'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+      // الـCheckbox تحت الشاشة في خطوة اللغة، والـSnackBar بيغطي
+      // الشريط السفلي لحد ما يعدي وقته.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('التالي'));
+      await tester.pumpAndSettle();
+      expect(find.text('إعدادات المكان'), findsWidgets);
 
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    expect(prefs.getBool('welcome_seen'), true);
+      await tester.tap(find.text('تخطي'));
+      await tester.pumpAndSettle();
 
-    await _disposeTree(tester);
-  });
+      expect(find.byType(OnboardingScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('مستخدم رفيق الدرب'), findsOneWidget);
+      expect(find.text('رفيق الدرب'), findsWidgets);
+      expect(find.text('حدّد موقعك لعرض مواقيت الصلاة.'), findsWidgets);
+
+      await _scrollTo(tester, find.text('الأقسام والخدمات الإسلامية'));
+      expect(find.text('الأقسام والخدمات الإسلامية'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('welcome_seen'), true);
+
+      // إنهاء شاشات التثبيت بيجدول الأذان بعد 800ms؛ نعدي الوقت ده
+      // عشان ما يفضلش Timer معلق بعد انتهاء الاختبار.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+
+      await _disposeTree(tester);
+    },
+  );
 
   testWidgets('welcome close state persists so next launch opens home', (
     WidgetTester tester,
   ) async {
     await _openHome(tester);
 
-    expect(find.byType(WelcomeScreen), findsNothing);
+    expect(find.byType(OnboardingScreen), findsNothing);
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('مستخدم رفيق الدرب'), findsOneWidget);
 
@@ -204,14 +256,15 @@ void main() {
 
     await tester.tap(find.byTooltip('الإعدادات'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حول التطبيق'));
+    expect(find.text('الإعدادات العامة'), findsWidgets);
+    await _scrollTo(tester, find.text('حول البرنامج'));
+    await tester.tap(find.text('حول البرنامج'));
     await tester.pumpAndSettle();
     await _settleAsync(tester);
+    await _scrollTo(tester, find.text('ايهاب الدسوقى'));
 
     expect(
-      find.text(
-        'رفيق الدرب تطبيق مجانى خالص لوجه الله تعالى وخالى تماماً من الاعلانات نسألكم الدعاء بظهر الغيب.',
-      ),
+      find.text(AppStrings.welcomeMessageArabic),
       findsOneWidget,
     );
     expect(find.text('ايهاب الدسوقى'), findsOneWidget);
@@ -221,32 +274,39 @@ void main() {
     await _disposeTree(tester);
   });
 
-  testWidgets('notifications screen is disabled and explains the phase', (
-    WidgetTester tester,
-  ) async {
-    await _openHome(tester);
+  testWidgets(
+    'notification settings live in general settings and are enabled',
+    (WidgetTester tester) async {
+      await _openHome(tester);
 
-    await tester.tap(find.byTooltip('الإشعارات'));
-    await tester.pumpAndSettle();
+      // مفيش زرار إشعارات على الرئيسية؛ الإشعارات في الإعدادات العامة.
+      expect(find.byTooltip('الإشعارات'), findsNothing);
+      await tester.tap(find.byTooltip('الإعدادات'));
+      await tester.pumpAndSettle();
+      expect(find.text('الإعدادات العامة'), findsWidgets);
 
-    expect(find.text('الإشعارات والأذان'), findsOneWidget);
-    expect(
-      find.text(
-        'لم يُنفذ نظام الأذان والإشعارات في هذه المرحلة، ولن يطلب التطبيق إذن الإشعارات الآن.',
-      ),
-      findsOneWidget,
-    );
-    final Iterable<SwitchListTile> switches = tester.widgetList<SwitchListTile>(
-      find.byType(SwitchListTile),
-    );
-    expect(switches, isNotEmpty);
-    for (final SwitchListTile tile in switches) {
-      expect(tile.onChanged, isNull);
-      expect(tile.value, false);
-    }
+      await _scrollTo(tester, find.text('يوم الجمعة والصلاة على النبي'));
+      await tester.tap(find.text('يوم الجمعة والصلاة على النبي'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('تفعيل تنبيه الصلاة على النبي محمد'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('تنبيه الصلاة على النبي محمد جميع أيام الأسبوع'),
+        findsOneWidget,
+      );
+      final Iterable<Switch> switches = tester.widgetList<Switch>(
+        find.byType(Switch),
+      );
+      expect(switches, isNotEmpty);
+      for (final Switch tile in switches) {
+        expect(tile.onChanged, isNotNull);
+      }
 
-    await _disposeTree(tester);
-  });
+      await _disposeTree(tester);
+    },
+  );
 
   testWidgets(
     'quran reader loads index, navigates to a juz page, and opens options',
@@ -259,24 +319,30 @@ void main() {
       await _settleAsync(tester);
 
       expect(find.byType(QuranReaderScreen), findsOneWidget);
-      expect(find.text('الفاتحة'), findsWidgets);
-      expect(find.textContaining('صفحة 1'), findsWidgets);
-
-      await tester.tap(find.byTooltip('فهرس القرآن الكريم'));
-      await tester.pumpAndSettle();
+      // الدخول إلى المصحف يعرض فهرس السور أولًا وليس صفحة القراءة مباشرة.
+      expect(find.byType(QuranIndexView), findsOneWidget);
+      expect(find.byType(QuranPageSheet), findsNothing);
+      expect(find.text('فهرس القرآن الكريم'), findsOneWidget);
       expect(find.text('السور'), findsOneWidget);
       expect(find.text('الأجزاء'), findsOneWidget);
       expect(find.text('الانتقال إلى صفحة'), findsOneWidget);
 
-      await tester.tap(find.text('الأجزاء'));
+      await tester.tap(find.widgetWithText(Tab, 'الأجزاء'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('الجزء 4'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('الجزء 4'));
       await tester.pumpAndSettle();
-      // الجزء الرابع يبدأ من الصفحة 62 داخل سورة آل عمران.
-      expect(find.text('آل عمران'), findsWidgets);
-      expect(find.textContaining('صفحة 62'), findsWidgets);
+      // الجزء الرابع يبدأ من الصفحة 62 داخل سورة آل عمران المستمرة من صفحة
+      // سابقة، فلا يظهر هيدر بداية سورة لها داخل الصفحة ولا هيدر ثابت قديم.
+      final Finder footer62 = find.byKey(
+        const ValueKey<String>('quran-page-number-62'),
+      );
+      expect(footer62, findsOneWidget);
+      expect(tester.widget<Text>(footer62).data, '- ٦٢ -');
+      expect(find.textContaining('صفحة 62'), findsNothing);
+      expect(find.textContaining('صفحة رقم'), findsNothing);
+      expect(find.text('سورة آل عمران'), findsOneWidget);
 
       await tester.tap(find.byTooltip('أدوات المصحف'));
       await tester.pumpAndSettle();
@@ -285,7 +351,10 @@ void main() {
 
       await tester.tap(find.text('أفقي'));
       await tester.pumpAndSettle();
-      expect(find.text('آل عمران'), findsWidgets);
+      expect(
+        find.byKey(const ValueKey<String>('quran-page-number-62')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       // إغلاق نافذة الخيارات بالضغط على الحاجز ثم الرجوع إلى الرئيسية.
@@ -312,18 +381,19 @@ void main() {
       await tester.pump();
       await _settleAsync(tester);
       expect(find.byType(QuranReaderScreen), findsOneWidget);
-
-      await tester.tap(find.byTooltip('فهرس القرآن الكريم'));
-      await tester.pumpAndSettle();
+      expect(find.byType(QuranIndexView), findsOneWidget);
+      expect(find.byType(QuranPageSheet), findsNothing);
 
       // «الناس» تشترك في الصفحة 604 مع «الإخلاص» و«الفلق».
-      await tester.enterText(find.byType(TextField).first, 'الناس');
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'الناس'));
-      await tester.pumpAndSettle();
+      await _selectSurahFromIndex(tester, 'الناس');
 
-      // يجب أن يظهر اسم السورة المختارة في عنوان AppBar وفي ترويسة صفحة
-      // المصحف معًا، لا في أحدهما فقط.
+      // الصفحة 604 مشتركة بين الإخلاص والفلق والناس، ولكل سورة بداية فيها
+      // هيدران داخل إطار الصفحة؛ ولا يوجد هيدر ثابت أو اسم سورة في شريط التطبيق.
+      final Finder page604 = find.byKey(
+        const ValueKey<String>('quran-page-604'),
+      );
+      expect(page604, findsOneWidget);
+      // كبسولة الشريط العلوي فيها اسم السورة المختارة مجردًا.
       expect(
         find.descendant(
           of: find.byType(AppBar),
@@ -331,15 +401,32 @@ void main() {
         ),
         findsOneWidget,
       );
+      // الإخلاص في الهيدر العلوي ومستطيلها، والفلق والناس في مستطيليهما.
       expect(
-        find.descendant(
-          of: find.byType(QuranPageSheet),
-          matching: find.text('الناس'),
-        ),
+        find.descendant(of: page604, matching: find.text('سورة الإخلاص')),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(of: page604, matching: find.text('سورة الفلق')),
         findsOneWidget,
       );
-      expect(find.text('الإخلاص'), findsNothing);
-      expect(find.textContaining('صفحة 604'), findsWidgets);
+      expect(
+        find.descendant(of: page604, matching: find.text('سورة الناس')),
+        findsOneWidget,
+      );
+      expect(find.text('الجزء ٣٠'), findsOneWidget);
+      expect(find.text('الحزب ٦٠'), findsOneWidget);
+      expect(find.text('مكية'), findsNWidgets(3));
+      expect(find.text('آياتها ٤'), findsOneWidget);
+      expect(find.text('آياتها ٥'), findsOneWidget);
+      expect(find.text('آياتها ٦'), findsOneWidget);
+      expect(find.text('6 آيات'), findsNothing);
+      expect(
+        find.byKey(const ValueKey<String>('quran-page-number-604')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('صفحة 604'), findsNothing);
+      expect(find.textContaining('صفحة رقم'), findsNothing);
       expect(tester.takeException(), isNull);
 
       await _disposeTree(tester);
@@ -356,14 +443,11 @@ void main() {
       await tester.pump();
       await _settleAsync(tester);
       expect(find.byType(QuranReaderScreen), findsOneWidget);
+      expect(find.byType(QuranIndexView), findsOneWidget);
+      expect(find.byType(QuranPageSheet), findsNothing);
 
       // اختيار «الناس» من الصفحة المشتركة 604.
-      await tester.tap(find.byTooltip('فهرس القرآن الكريم'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).first, 'الناس');
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(ListTile, 'الناس'));
-      await tester.pumpAndSettle();
+      await _selectSurahFromIndex(tester, 'الناس');
       expect(
         find.descendant(
           of: find.byType(AppBar),
@@ -371,12 +455,26 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey<String>('quran-page-604')),
+          matching: find.text('سورة الناس'),
+        ),
+        findsOneWidget,
+      );
 
       // الانتقال إلى صفحة أخرى بالتمرير الرأسي المعتاد (من 604 إلى 603).
-      await tester.dragFrom(const Offset(20, 300), const Offset(0, 450));
+      // سحبة كبيرة: اختيار «الناس» بينزل عند بداية السورة جوه الصفحة
+      // 604 الطويلة، فالسحبة الصغيرة بتفضل جواها وما توصلش ل603.
+      await tester.dragFrom(const Offset(20, 300), const Offset(0, 5000));
       await tester.pumpAndSettle();
 
-      // العنوان يتبع الصفحة الجديدة، واختيار «الناس» زال من ترويسة الصفحة.
+      // الصفحة 603 تعرض ترويسات بدايات سورها الثلاث، واختيار «الناس» زال.
+      final Finder page603 = find.byKey(
+        const ValueKey<String>('quran-page-603'),
+      );
+      expect(page603, findsOneWidget);
+      // بعد الانتقال لصفحة 603 الكبسولة بقت الكافرون.
       expect(
         find.descendant(
           of: find.byType(AppBar),
@@ -385,21 +483,44 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.descendant(
-          of: find.byType(QuranPageSheet),
-          matching: find.text('الكافرون'),
-        ),
+        find.descendant(of: page603, matching: find.text('سورة الكافرون')),
+        findsNWidgets(2),
+      );
+      expect(
+        find.descendant(of: page603, matching: find.text('سورة النصر')),
         findsOneWidget,
       );
-      expect(find.text('الناس'), findsNothing);
+      expect(
+        find.descendant(of: page603, matching: find.text('سورة المسد')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: page603, matching: find.text('الناس')),
+        findsNothing,
+      );
       expect(
         find.descendant(
-          of: find.byType(QuranPageSheet),
-          matching: find.text('الإخلاص'),
+          of: find.byType(AppBar),
+          matching: find.text('الناس'),
         ),
+        findsNothing,
+      );
+      final Finder page604 = find.byKey(
+        const ValueKey<String>('quran-page-604'),
+      );
+      if (page604.evaluate().isNotEmpty) {
+        expect(tester.widget<QuranPageSheet>(page604).surahOverride, isNull);
+        // الهيدران جزء من محتوى الصفحة 604 دائمًا حتى بعد زوال الاختيار.
+        expect(
+          find.descendant(of: page604, matching: find.text('سورة الإخلاص')),
+          findsNWidgets(2),
+        );
+      }
+      expect(
+        find.byKey(const ValueKey<String>('quran-page-number-603')),
         findsOneWidget,
       );
-      expect(find.textContaining('صفحة 603'), findsWidgets);
+      expect(find.textContaining('صفحة 603'), findsNothing);
       expect(tester.takeException(), isNull);
 
       await _disposeTree(tester);
@@ -416,17 +537,18 @@ void main() {
       await tester.pump();
       await _settleAsync(tester);
       expect(find.byType(QuranReaderScreen), findsOneWidget);
+      await _selectSurahFromIndex(tester, 'الفاتحة');
 
       await tester.tap(find.byTooltip('التمرير التلقائي'));
       await tester.pump();
 
-      final Finder slower = find.byIcon(Icons.remove_rounded);
-      final Finder faster = find.byIcon(Icons.add_rounded);
+      final Finder slower = find.byIcon(Icons.remove_circle_outline_rounded);
+      final Finder faster = find.byIcon(Icons.add_circle_outline_rounded);
       final Finder toggle = find.ancestor(
-        of: find.text('إيقاف'),
-        matching: find.byType(TextButton),
+        of: find.byIcon(Icons.pause_rounded),
+        matching: find.byType(FilledButton),
       );
-      final Finder speedValue = find.text('3');
+      final Finder speedValue = _autoSpeedLabel('١');
       expect(slower, findsOneWidget);
       expect(faster, findsOneWidget);
       expect(toggle, findsOneWidget);
@@ -439,8 +561,7 @@ void main() {
       // الترتيب المرئي من اليسار إلى اليمين: + ثم زر الإيقاف/التشغيل ثم السرعة ثم −.
       expect(fasterCenter.dx, lessThan(toggleCenter.dx));
       expect(toggleCenter.dx, lessThan(slowerCenter.dx));
-      expect(speedCenter.dx, greaterThan(toggleCenter.dx));
-      expect(speedCenter.dx, lessThan(slowerCenter.dx));
+      expect(speedCenter.dx, closeTo(toggleCenter.dx, 1));
 
       // اللوحة متمركزة أفقيًا، والزر الأوسط في منتصفها تمامًا.
       final double screenWidth =
@@ -450,14 +571,153 @@ void main() {
       // إيقاف التمرير قبل التفكيك حتى لا يبقى مؤقّت معلّقًا.
       await tester.tap(toggle);
       await tester.pump();
-      expect(find.text('تشغيل'), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+      expect(_autoSpeedLabel('١'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       await _disposeTree(tester);
     },
   );
 
-  testWidgets('compact screen fits welcome and home without overflow', (
+  testWidgets(
+    'horizontal auto scroll panel starts at speed 1, closes, and stops in place',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'welcome_seen': true,
+        'reading_mode': 'horizontal',
+      });
+      await tester.pumpWidget(const RafiqAlDarbApp());
+      await tester.pumpAndSettle();
+
+      await _scrollTo(tester, find.text('المصحف'));
+      await tester.tap(find.text('المصحف'));
+      await tester.pump();
+      await _settleAsync(tester);
+      expect(find.byType(QuranReaderScreen), findsOneWidget);
+      expect(find.byType(QuranIndexView), findsOneWidget);
+      expect(find.byType(QuranPageSheet), findsNothing);
+      await _selectSurahFromIndex(tester, 'الفاتحة');
+      expect(
+        find.byKey(const ValueKey<String>('quran-page-number-1')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('صفحة 1'), findsNothing);
+
+      await tester.tap(find.byTooltip('التمرير التلقائي'));
+      await tester.pump();
+
+      final Finder slower = find.byIcon(Icons.remove_circle_outline_rounded);
+      final Finder faster = find.byIcon(Icons.add_circle_outline_rounded);
+      final Finder close = find.byTooltip('إغلاق');
+      final Finder toggle = find.ancestor(
+        of: find.byIcon(Icons.pause_rounded),
+        matching: find.byType(FilledButton),
+      );
+      expect(_autoSpeedLabel('١'), findsOneWidget);
+      expect(slower, findsOneWidget);
+      expect(faster, findsOneWidget);
+      expect(close, findsOneWidget);
+      expect(toggle, findsOneWidget);
+
+      // الترتيب المرئي: (+) على اليسار، ثم زر التشغيل/الإيقاف، ثم (−) على اليمين.
+      final Offset fasterCenter = tester.getCenter(faster);
+      final Offset toggleCenter = tester.getCenter(toggle);
+      final Offset slowerCenter = tester.getCenter(slower);
+      final Offset closeCenter = tester.getCenter(close);
+      expect(fasterCenter.dx, lessThan(toggleCenter.dx));
+      expect(toggleCenter.dx, lessThan(slowerCenter.dx));
+      // زر X في أعلى شمال اللوحة في نفس صف زر التشغيل،
+      // ولا يتداخل مع زر (−).
+      expect(closeCenter.dx, lessThan(fasterCenter.dx));
+      expect(closeCenter.dx, lessThan(toggleCenter.dx));
+      expect(closeCenter.dy, closeTo(toggleCenter.dy, 1));
+      expect(
+        tester.getRect(close).overlaps(tester.getRect(slower)),
+        isFalse,
+      );
+
+      // زر (+) يزيد السرعة وزر (−) يقللها بعد أول تشغيل.
+      await tester.tap(faster);
+      await tester.pump();
+      expect(_autoSpeedLabel('٢'), findsOneWidget);
+      await tester.tap(slower);
+      await tester.pump();
+      expect(_autoSpeedLabel('١'), findsOneWidget);
+
+      final double screenWidth =
+          tester.view.physicalSize.width / tester.view.devicePixelRatio;
+      expect(toggleCenter.dx, closeTo(screenWidth / 2, 0.5));
+
+      // X يوقف التمرير ويخفي اللوحة مع البقاء في القارئ وعلى الصفحة نفسها.
+      // يجب الضغط على X بعد إعادة البناء لأن موضع زر التشغيل لم يتغير.
+      await tester.tap(find.byTooltip('إغلاق'));
+      await tester.pump();
+      expect(find.byTooltip('إغلاق'), findsNothing);
+      expect(find.byIcon(Icons.pause_rounded), findsNothing);
+      expect(find.byType(QuranReaderScreen), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey<String>('quran-page-number-1')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('صفحة 1'), findsNothing);
+
+      // حتى بعد تجاوز الفاصل الزمني للتمرير لا تتغير الصفحة.
+      await tester.pump(const Duration(seconds: 4));
+      expect(
+        find.byKey(const ValueKey<String>('quran-page-number-1')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('صفحة 1'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      await _disposeTree(tester);
+    },
+  );
+
+  testWidgets(
+    'first horizontal auto activation resets saved speed to 1 and keeps later adjustments',
+    (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'welcome_seen': true,
+        'reading_mode': 'horizontal',
+        'horizontal_speed': 6,
+      });
+      await tester.pumpWidget(const RafiqAlDarbApp());
+      await tester.pumpAndSettle();
+
+      await _scrollTo(tester, find.text('المصحف'));
+      await tester.tap(find.text('المصحف'));
+      await tester.pump();
+      await _settleAsync(tester);
+      expect(find.byType(QuranReaderScreen), findsOneWidget);
+      await _selectSurahFromIndex(tester, 'الفاتحة');
+
+      await tester.tap(find.byTooltip('التمرير التلقائي'));
+      await tester.pump();
+      expect(_autoSpeedLabel('١'), findsOneWidget);
+      expect(_autoSpeedLabel('٦'), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.add_circle_outline_rounded));
+      await tester.pump();
+      expect(_autoSpeedLabel('٢'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('إغلاق'));
+      await tester.pump();
+      expect(find.byTooltip('إغلاق'), findsNothing);
+
+      // إعادة فتح اللوحة في الجلسة نفسها تحتفظ بسرعة المستخدم المعدّلة.
+      await tester.tap(find.byTooltip('التمرير التلقائي'));
+      await tester.pump();
+      expect(_autoSpeedLabel('٢'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byTooltip('إغلاق'));
+      await tester.pump();
+      await _disposeTree(tester);
+    },
+  );
+
+  testWidgets('compact screen fits onboarding and home without overflow', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(320, 480);
@@ -473,6 +733,21 @@ void main() {
     await tester.ensureVisible(find.text('إغلاق'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إغلاق'));
+    await tester.pumpAndSettle();
+    // خطوة اللغة وصف الموافقة على الشروط على شاشة ضيقة.
+    expect(find.text('أوافق'), findsOneWidget);
+    expect(find.text('الشروط والأحكام'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.ensureVisible(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('التالي'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('تخطي'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
     expect(find.text('مستخدم رفيق الدرب'), findsOneWidget);
